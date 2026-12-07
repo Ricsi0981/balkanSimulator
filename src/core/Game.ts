@@ -691,6 +691,7 @@ export class Game {
     const pitch = npc.card.id === 'bozsi' ? 330 : npc.card.id === 'marika' ? 260 : 150;
     const n = Math.min(14, Math.ceil(chars / 6));
     for (let k = 0; k < n; k++) setTimeout(() => this.sound.mumble(pitch), k * 95);
+    npc.talk(n * 0.095 + 0.2);
   }
 
   private updateMumble(dt: number) {
@@ -705,6 +706,7 @@ export class Game {
     if (len > this.lastSubtitleLen && this.mumbleT <= 0 && who !== 'You:') {
       this.sound.mumble(npc.card.id === 'bozsi' ? 330 : npc.card.id === 'marika' ? 260 : 150);
       this.mumbleT = 0.09;
+      npc.talk(0.22);
     }
     this.lastSubtitleLen = len;
   }
