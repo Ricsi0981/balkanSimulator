@@ -34,6 +34,8 @@ export class PlayerController {
   private vel = new THREE.Vector3();
   private vy = 0;
   grounded = true;
+  /** Fired on each footfall (run = sprinting). */
+  onStep: ((run: boolean) => void) | null = null;
   private bobT = 0;
   /** A gentle pull toward whoever you're talking to (never locks the view). */
   lookTarget: THREE.Vector3 | null = null;
@@ -144,7 +146,11 @@ export class PlayerController {
 
     // ----- Camera -----
     const moving = Math.hypot(this.vel.x, this.vel.z);
-    if (this.grounded) this.bobT += dt * moving * 2.6;
+    if (this.grounded) {
+      const before = Math.floor(this.bobT / Math.PI);
+      this.bobT += dt * moving * 2.6;
+      if (Math.floor(this.bobT / Math.PI) !== before && moving > 0.5) this.onStep?.(moving > WALK * 1.2);
+    }
     const bob = SETTINGS.headBob ? Math.sin(this.bobT) * 0.035 * Math.min(1, moving / WALK) : 0;
     const feetY = t.y + mv.y - HALF - RADIUS;
     this.camera.position.set(t.x + mv.x, feetY + EYE + bob, t.z + mv.z);

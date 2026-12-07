@@ -367,6 +367,7 @@ export function itemModel(id: string): THREE.Group {
     case 'soup': return soupJar(false);
     case 'empty_jar': return soupJar(true);
     case 'antenna': return antenna();
+    case 'lighter': return lighter();
     default: return single(mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), std({ color: '#888' })));
   }
 }

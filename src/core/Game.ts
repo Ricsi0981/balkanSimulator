@@ -178,6 +178,11 @@ export class Game {
 
   start() {
     this.sound.init();
+    this.controller.onStep = (run) => {
+      const p = this.controller.position;
+      const onPath = Math.abs(p.z + 19) < 2 || (Math.abs(p.x + 8) < 1.5 && p.z > -19 && p.z < 15) || (Math.abs(p.z - 15) < 1.5 && p.x > -9 && p.x < 17) || Math.abs(p.x + 28) < 2 || (Math.abs(p.x - 14) < 1.5 && p.z > -17 && p.z < 5);
+      this.sound.step(this.inShop ? 'tile' : onPath ? 'concrete' : 'grass', run);
+    };
     this.paused = false;
     this.input.lock();
   }
@@ -223,6 +228,7 @@ export class Game {
     const moving = Math.hypot(this.input.held('KeyW') || this.input.held('KeyS') ? 1 : 0, this.input.held('KeyA') || this.input.held('KeyD') ? 1 : 0);
     this.hands.update(dt, p, moving);
     this.smoke.update(dt);
+    this.world.dressing.update(this.elapsed, 0.5);
     // A lit cigarette smokes on its own.
     if (this.hands.emberWorld) {
       this.wispT -= dt;
@@ -246,6 +252,7 @@ export class Game {
     this.updatePrompt();
     this.hud.update(dt);
     this.sound.setLampBuzz(this.atmosphere.night);
+    this.sound.ambience(dt, this.atmosphere.night, this.inShop);
 
     // Wasted: you fall over, hard cut.
     if (p.drunk >= 6 && !this.hardcuts.running) {

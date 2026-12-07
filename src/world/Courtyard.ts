@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { bakeStatic } from '../art/bake';
+import { dressWorld, stockShop, carModel, balconyLife, type Dressing } from './Dressing';
 import { Physics } from './Physics';
 import { facadeTextures, noiseTexture, signTexture, type FacadeStyle } from './textures';
 
@@ -17,6 +19,7 @@ export interface Spot {
 }
 
 export interface CourtyardBuild {
+  dressing: Dressing;
   spots: Record<string, Spot>;
   lampLights: THREE.PointLight[];
   lampGlass: THREE.MeshStandardMaterial[];
@@ -152,6 +155,13 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
         const bw = (len / cols) * 0.84;
         if (alongX) box(bw, 1.0, 1.2, balMat, along, y, out, false);
         else box(1.2, 1.0, bw, balMat, out, y, along, false);
+        const life = Math.random();
+        if (life < 0.45) {
+          const outV = alongX ? new THREE.Vector3(0, 0, sign) : new THREE.Vector3(sign, 0, 0);
+          const alongV = new THREE.Vector3(0, 1, 0).cross(outV).normalize();
+          const p = alongX ? new THREE.Vector3(along, y - 0.5, out) : new THREE.Vector3(out, y - 0.5, along);
+          balconyLife(scene, p.x, p.y, p.z, outV, alongV, life / 0.45);
+        }
         if (Math.random() < 0.06 && watcherSpots.length < 8) {
           watcherSpots.push(alongX ? new THREE.Vector3(along, y + 0.9, out) : new THREE.Vector3(out, y + 0.9, along));
         }
@@ -213,19 +223,11 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   box(5, 1.05, 0.8, counterMat, 12.5, 0.525, 24.6);
   box(0.8, 1.05, 2, counterMat, 15.4, 0.525, 25.2);
   const shelfMat = mat('#a8a49a');
-  for (let i = 0; i < 3; i++) {
-    box(0.6, 2.2, 3, shelfMat, 19.3, 1.1, 20 + i * 2.6 - 0.4);
-    for (let r = 0; r < 4; r++) {
-      for (let k = 0; k < 5; k++) {
-        const colors = ['#c4302b', '#f2c14e', '#2b6cb0', '#3a7d44', '#e8e8e8'];
-        box(0.25, 0.3, 0.18, mat(colors[(i + r + k) % 5]), 19.0, 0.4 + r * 0.5, 19 + i * 2.6 - 0.4 + k * 0.5, false);
-      }
-    }
-  }
+  for (let i = 0; i < 3; i++) box(0.6, 2.2, 3, shelfMat, 19.45, 1.1, 20 + i * 2.6 - 0.4);
   box(1.4, 2.1, 0.8, mat('#d8dcdf', { emissive: new THREE.Color('#9ad0ff'), emissiveIntensity: 0.25 }), 9.2, 1.05, 27.2);
   // Cigarette wall behind the counter
-  box(3.4, 1.2, 0.3, mat('#2d2a27'), 12.5, 1.8, 27.7, false);
-  for (let k = 0; k < 12; k++) box(0.2, 0.3, 0.1, mat(k % 3 ? '#d9d2c3' : '#c4302b'), 11.1 + k * 0.25, 1.8, 27.5, false);
+  box(3.4, 1.2, 0.3, mat('#2d2a27'), 12.5, 1.6, 27.75, false);
+  stockShop(scene);
   const abcLight = new THREE.PointLight('#fff2d6', 8, 14, 1.6);
   abcLight.position.set(14, 3.2, 23);
   scene.add(abcLight);
@@ -255,6 +257,7 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   spots.bench2 = { pos: new THREE.Vector3(1.6, 0, -9.05), face: 0, sit: true };
   // A trash bin
   box(0.5, 0.8, 0.5, mat('#3a4a3a'), 3.2, 0.4, -9);
+  const dressing = dressWorld(scene, physics);
 
   // ---------- UFO lamps ----------
   const poleMat = mat('#4a4d4f', { metalness: 0.5, roughness: 0.6 });
@@ -264,14 +267,14 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
     pole.position.set(x, 2.6, z); pole.castShadow = true; scene.add(pole);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 24), discMat);
     disc.position.set(x, 5.4, z); disc.castShadow = true; scene.add(disc);
-    const gm = new THREE.MeshStandardMaterial({ color: '#f6f0dc', emissive: new THREE.Color('#ffd590'), emissiveIntensity: 0, roughness: 0.3, transparent: true, opacity: 0.85 });
+    const gm = new THREE.MeshStandardMaterial({ color: '#8a8678', emissive: new THREE.Color('#ffd590'), emissiveIntensity: 0, roughness: 0.3, transparent: true, opacity: 0.85 });
     const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.25, 0.5, 20), gm);
     shade.position.set(x, 5.08, z); scene.add(shade);
     lampGlass.push(gm);
     physics.addStaticCylinder({ x, y: 2.6, z }, 2.6, 0.14);
     if (withLight) {
       const l = new THREE.PointLight('#ffc070', 0, 22, 1.4);
-      l.position.set(x, 4.7, z);
+      l.position.set(x, 4.5, z);
       scene.add(l);
       lampLights.push(l);
     }
@@ -294,20 +297,7 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   spots.carpet_rack = { pos: new THREE.Vector3(-12, 0, 5.4), face: Math.PI };
 
   // ---------- Feri's car (a boxy 80s hatchback, hood up for six years) ----------
-  const carMat = mat('#5a7a96', { metalness: 0.3, roughness: 0.6 });
-  const car = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.75, 3.9), carMat); body.position.y = 0.65;
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.6, 2.0), mat('#2a3a44', { roughness: 0.3 })); cabin.position.set(0, 1.3, 0.35);
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 1.1), carMat); hood.position.set(0, 1.45, -1.55); hood.rotation.x = -1.0;
-  car.add(body, cabin, hood);
-  const wheelMat = mat('#1a1a1a');
-  for (const [wx, wz] of [[-0.85, -1.3], [0.85, -1.3], [-0.85, 1.3]]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 14), wheelMat);
-    w.rotation.z = Math.PI / 2; w.position.set(wx, 0.32, wz); car.add(w);
-  }
-  // Fourth corner on bricks
-  const brick = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.3, 0.4), mat('#9c4a32')); brick.position.set(0.85, 0.15, 1.3); car.add(brick);
-  car.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const car = carModel({ color: '#5a7a96', rust: 7, hoodUp: true, onBricks: true });
   car.position.set(-20, 0, 12);
   car.rotation.y = 0.3;
   car.rotation.z = 0.03;
@@ -337,17 +327,6 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   rail(-24, -16, -10, -16);
   rail(-24, -16, -24, 0);
 
-  // ---------- A few trees (lollipop placeholders) ----------
-  const trunk = mat('#5b4a3a');
-  const leaves = mat('#56703f');
-  for (const [x, z] of [[-22, -6], [18, -14], [-30, 24], [24, 6], [-4, 8]]) {
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 3, 8), trunk);
-    tr.position.set(x, 1.5, z); tr.castShadow = true; scene.add(tr);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.0, 1), leaves);
-    crown.position.set(x, 4.2, z); crown.castShadow = true; scene.add(crown);
-    physics.addStaticCylinder({ x, y: 1.5, z }, 1.5, 0.22);
-  }
-
   // Watchers need at least a few even with bad luck.
   if (watcherSpots.length < 4) {
     watcherSpots.push(new THREE.Vector3(-4, 3 * FLOOR_H + 1.4, -22.4), new THREE.Vector3(10, 2 * FLOOR_H + 1.4, -22.4));
@@ -366,5 +345,7 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
     { item: 'watermelon', pos: new THREE.Vector3(16.5, 1.2, 24.6) },
   );
 
-  return { spots, lampLights, lampGlass, windowMats, neon, abcLight, watcherSpots, propSpawns, abcBounds };
+  const baked = (globalThis as any).NOBAKE ? { merged: 0, meshes: 0 } : bakeStatic(scene, [...scene.children]);
+  console.info(`[world] baked ${baked.merged} meshes into ${baked.meshes}`);
+  return { dressing, spots, lampLights, lampGlass, windowMats, neon, abcLight, watcherSpots, propSpawns, abcBounds };
 }

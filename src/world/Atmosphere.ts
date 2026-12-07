@@ -69,8 +69,10 @@ export class Atmosphere {
 
     // Lamps, windows and the ABC neon come alive at night.
     const n = this.night;
-    this.world.lampLights.forEach((l) => (l.intensity = n * 35));
-    this.world.lampGlass.forEach((m) => (m.emissiveIntensity = n * 1.6));
+    // Lamps switch on at dusk, not by fraction of daylight.
+    const lampsOn = Math.max(0, Math.min(1, (n - 0.35) / 0.3));
+    this.world.lampLights.forEach((l) => (l.intensity = lampsOn * 35));
+    this.world.lampGlass.forEach((m) => (m.emissiveIntensity = lampsOn * 1.6));
     // TV flicker in some windows
     const flicker = 0.85 + Math.sin(t * 13) * 0.05 + Math.sin(t * 7.3) * 0.08;
     this.world.windowMats.forEach((m) => (m.emissiveIntensity = n * 1.1 * flicker));
