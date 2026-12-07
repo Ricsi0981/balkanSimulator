@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PANEL · talk prototype</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23d8cfb4%22/%3E%3Crect x=%222%22 y=%222%22 width=%225%22 height=%224%22 fill=%22%23d9b84a%22/%3E%3Crect x=%229%22 y=%222%22 width=%225%22 height=%224%22 fill=%22%231c2a33%22/%3E%3Crect x=%222%22 y=%229%22 width=%225%22 height=%224%22 fill=%22%231c2a33%22/%3E%3Crect x=%229%22 y=%229%22 width=%225%22 height=%224%22 fill=%22%23d9b84a%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/ui/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui">
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="bark"></div>
+    <div id="talk">
+      <div id="subtitle"><span class="who"></span><span class="what"></span></div>
+      <ol id="replies"></ol>
+      <div id="silence"><div></div></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="wallet"></div>
+    <div id="typed"><input id="typed-input" maxlength="140" placeholder="Say anything… (Enter to say it, Esc to cancel)" /></div>
+    <div id="hardcut"><div class="lines"></div></div>
+    <div id="debug"></div>
+    <div id="start" class="screen">
+      <h1>PANEL</h1>
+      <p class="sub">Summer 2002. A housing estate. Talk prototype.</p>
+      <button id="play">Click to play</button>
+      <button id="newgame" class="ghost">New game</button>
+      <div class="controls">
+        <b>WASD</b> walk · <b>Shift</b> jog · <b>Space</b> jump · <b>Mouse</b> look<br />
+        <b>E</b> talk / pick up · <b>1–5</b> reply · <b>T</b> type anything · <b>G</b> offer / drop<br />
+        <b>LMB</b> use held item (drink, smoke, hit) · <b>RMB</b> raise fists / block · <b>Q</b> kick · <b>F</b> throw<br />
+        <b>Wheel</b> switch item · <b>Tab</b> wallet &amp; pockets · <b>Esc</b> pause · <b>F3</b> debug · <b>F4</b> +1 hour
+      </div>
+      <p class="hint">Silence is an answer. Walking off is an answer. People remember.</p>
+    </div>
+    <div id="pause" class="screen hidden">
+      <h1>Paused</h1>
+      <button id="resume">Resume</button>
+      <label>FOV <input id="fov" type="range" min="70" max="105" value="85" /> <span id="fov-val">85</span></label>
+      <label><input id="bob" type="checkbox" checked /> Head bob</label>
+      <button id="reset" class="ghost">Wipe save &amp; restart</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

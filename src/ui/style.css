@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: 'Trebuchet MS', Verdana, sans-serif; color: #f3ead6; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,255,255,.7); }
+#prompt { position: absolute; left: 50%; top: calc(50% + 28px); transform: translateX(-50%); font-size: 14px; text-shadow: 0 1px 3px #000; opacity: .85; white-space: nowrap; }
+#prompt b { background: rgba(255,255,255,.85); color: #111; padding: 0 5px; border-radius: 3px; margin-right: 6px; }
+#bark { position: absolute; left: 50%; bottom: 210px; transform: translateX(-50%); max-width: 70%; text-align: center; font-size: 17px; text-shadow: 0 2px 4px #000, 0 0 2px #000; opacity: 0; transition: opacity .3s; }
+#bark.on { opacity: 1; }
+#bark .who, #subtitle .who { color: #ffd27a; font-weight: bold; margin-right: 8px; }
+#talk { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(820px, 90%); display: none; }
+#talk.on { display: block; }
+#subtitle { font-size: 21px; line-height: 1.35; text-align: center; text-shadow: 0 2px 4px #000, 0 0 2px #000; min-height: 56px; }
+#replies { list-style: none; margin: 14px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#replies li { background: rgba(10,10,12,.62); border: 1px solid rgba(255,255,255,.18); padding: 6px 12px; border-radius: 4px; font-size: 15px; }
+#replies li b { color: #ffd27a; margin-right: 6px; }
+#replies li.default { opacity: .7; }
+#replies li.picked { background: rgba(255,210,122,.35); }
+#silence { margin: 8px auto 0; width: 160px; height: 2px; background: rgba(255,255,255,.12); }
+#silence div { height: 100%; width: 0; background: rgba(255,210,122,.6); }
+#toasts { position: absolute; right: 24px; top: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#toasts div { background: rgba(0,0,0,.55); padding: 5px 10px; border-radius: 3px; font-size: 14px; animation: fade 3.2s forwards; }
+@keyframes fade { 0% { opacity: 0; transform: translateY(-6px);} 8% { opacity: 1; transform: none;} 80% { opacity: 1;} 100% { opacity: 0;} }
+#wallet { position: absolute; left: 24px; bottom: 24px; background: rgba(0,0,0,.55); padding: 10px 14px; border-radius: 4px; font-size: 14px; line-height: 1.5; display: none; }
+#wallet.on { display: block; }
+#typed { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: none; pointer-events: auto; }
+#typed.on { display: block; }
+#typed input { width: 520px; font-size: 18px; padding: 8px 12px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #ffd27a; border-radius: 4px; outline: none; }
+#hardcut { position: absolute; inset: 0; background: #000; display: none; align-items: center; justify-content: center; }
+#hardcut.on { display: flex; }
+#hardcut .lines { font-size: 26px; text-align: center; line-height: 1.8; font-family: 'Courier New', monospace; }
+#hardcut .lines div { opacity: 0; animation: in .4s forwards; }
+@keyframes in { to { opacity: 1; } }
+#debug { position: absolute; left: 10px; top: 10px; font: 12px/1.35 monospace; background: rgba(0,0,0,.7); padding: 8px 10px; max-width: 520px; max-height: 90vh; overflow: hidden; white-space: pre-wrap; display: none; }
+#debug.on { display: block; }
+.screen { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(30,24,16,.75), rgba(0,0,0,.92)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: auto; text-align: center; }
+.screen.hidden { display: none; }
+.screen h1 { font-size: 84px; letter-spacing: 18px; margin: 0; color: #e8d9b0; font-family: 'Arial Black', Arial, sans-serif; text-shadow: 3px 3px 0 #7a2a22; }
+.screen .sub { margin: 0 0 12px; opacity: .8; }
+.screen button { font-size: 18px; padding: 10px 28px; background: #e8d9b0; color: #1a1a1a; border: 0; border-radius: 3px; cursor: pointer; font-weight: bold; }
+.screen button.ghost { background: transparent; color: #e8d9b0; border: 1px solid #e8d9b0; font-size: 14px; padding: 6px 18px; }
+.screen .controls { margin-top: 18px; font-size: 13px; line-height: 1.8; opacity: .75; }
+.screen .hint { font-style: italic; opacity: .6; font-size: 13px; }
+.screen label { font-size: 15px; display: flex; gap: 8px; align-items: center; }
