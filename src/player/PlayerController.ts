@@ -37,6 +37,12 @@ export class PlayerController {
   private bobT = 0;
   /** A gentle pull toward whoever you're talking to (never locks the view). */
   lookTarget: THREE.Vector3 | null = null;
+  private glanceT = 0;
+
+  glanceAt(p: THREE.Vector3, seconds = 1.2) {
+    this.lookTarget = p.clone();
+    this.glanceT = seconds;
+  }
   /** Small camera kick for hits (combat stub, step 2 builds on it). */
   private punch = new THREE.Vector2();
   frozen = false;
@@ -93,13 +99,15 @@ export class PlayerController {
       this.pitch -= this.input.mouseDY * SETTINGS.sensitivity;
     }
     this.pitch = clamp(this.pitch, -1.45, 1.45);
-    if (this.lookTarget) {
-      // Lean the view gently toward the speaker; you can still look away.
+    this.glanceT -= dt;
+    if (Math.abs(this.input.mouseDX) + Math.abs(this.input.mouseDY) > 2) this.glanceT = 0; // you're in control
+    if (this.lookTarget && this.glanceT > 0) {
+      // When someone walks up and talks, glance at them once; any mouse movement cancels it.
       const d = this.lookTarget.clone().sub(this.camera.position);
       const targetYaw = Math.atan2(-d.x, -d.z);
       let diff = targetYaw - this.yaw;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      if (Math.abs(diff) < 1.0) this.yaw += diff * Math.min(1, dt * 1.2);
+      if (Math.abs(diff) < 2.2) this.yaw += diff * Math.min(1, dt * 3);
     }
 
     // ----- Move -----

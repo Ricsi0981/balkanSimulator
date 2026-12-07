@@ -10,9 +10,10 @@ import { Input } from './Input';
 import { EventBus } from './Events';
 import { GameClock, DAY_SECONDS } from './GameClock';
 import { Save, type SaveData } from './Save';
-import { PlayerState } from '../player/PlayerState';
+import { PlayerState, POCKET_SLOTS } from '../player/PlayerState';
 import { PlayerController, SETTINGS } from '../player/PlayerController';
 import { Hands } from '../player/Hands';
+import { Smoke } from '../art/Smoke';
 import { Npc } from '../npc/Npc';
 import { Rules } from '../social/Rules';
 import { Gossip } from '../social/Gossip';
@@ -47,6 +48,9 @@ export class Game {
   player = new PlayerState();
   controller!: PlayerController;
   hands!: Hands;
+  smoke!: Smoke;
+  private peakFn: (() => void) | null = null;
+  private wispT = 0;
   world!: CourtyardBuild;
   atmosphere!: Atmosphere;
   fx!: PostFX;
@@ -97,6 +101,8 @@ export class Game {
     this.controller = new PlayerController(this.physics, this.input, this.player);
     this.scene.add(this.controller.camera);
     this.hands = new Hands(this.controller.camera);
+    this.hands.onPeak(() => { const f = this.peakFn; this.peakFn = null; f?.(); });
+    this.smoke = new Smoke(this.scene);
     this.fx = new PostFX(this.renderer, this.scene, this.controller.camera);
 
     for (const card of NPC_CARDS) this.npcs.push(new Npc(card, this.physics, this.scene));
@@ -216,6 +222,15 @@ export class Game {
     this.controller.update(dt);
     const moving = Math.hypot(this.input.held('KeyW') || this.input.held('KeyS') ? 1 : 0, this.input.held('KeyA') || this.input.held('KeyD') ? 1 : 0);
     this.hands.update(dt, p, moving);
+    this.smoke.update(dt);
+    // A lit cigarette smokes on its own.
+    if (this.hands.emberWorld) {
+      this.wispT -= dt;
+      if (this.wispT <= 0) {
+        this.wispT = 0.09;
+        this.smoke.emit(this.hands.emberWorld, new THREE.Vector3((Math.random() - 0.5) * 0.02, 0.12, (Math.random() - 0.5) * 0.02), 0.01, 1.6, 0.18, 6);
+      }
+    }
 
     this.updateNpcs(dt);
     this.conversation.update(dt);
@@ -297,6 +312,7 @@ export class Game {
 
   private talkTo(npc: Npc) {
     npc.brain = 'talk';
+    npc.target = null;
     const topic = this.player.fists && this.pickLine(npc, 'fists') ? 'fists' : 'hello';
     this.conversation.start(npc, topic);
   }
@@ -317,22 +333,72 @@ export class Game {
   }
 
   private isUsable(id: string | null) {
-    return !!id && !!ITEMS[id]?.use;
+    if (!id) return false;
+    const d = ITEMS[id];
+    return !!d?.use || !!d?.lights || id === 'butt';
   }
 
   private useHeld() {
     const p = this.player;
     const s = p.hands!;
     const def = ITEMS[s.id];
+    if (this.hands.busy) return;
+
+    // Cigarettes: take one out, light it, and it's in your fingers.
+    if (def.lights) {
+      this.hands.play('light');
+      setTimeout(() => this.sound.hit('click'), 650);
+      setTimeout(() => this.sound.hit('flame'), 760);
+      this.peakFn = () => {
+        const pack = p.hands;
+        if (!pack || pack.id !== s.id) return;
+        pack.uses -= 1;
+        p.hands = PlayerState.stack(def.lights!);
+        // The pack goes back in your pocket (or on the ground if your pockets are full).
+        if (pack.uses > 0) {
+          if (p.pockets.length < POCKET_SLOTS) p.pockets.push(pack);
+          else this.props.spawn(pack, this.controller.position.clone().add(new THREE.Vector3(0, 0.3, 0)));
+        }
+        this.hands.burn = 1;
+        this.sound.hit('inhale');
+        this.worldEvent('smoked', null);
+        setTimeout(() => this.smoke.exhale(this.hands.mouthWorld(this.controller.camera), this.controller.forward()), 900);
+      };
+      return;
+    }
+
+    // A finished cigarette: flick the butt away.
+    if (s.id === 'butt') {
+      this.hands.play('flick');
+      this.peakFn = () => {
+        if (p.hands?.id !== 'butt') return;
+        const b = p.hands;
+        p.hands = null;
+        const dir = this.controller.forward();
+        this.props.spawn(b, this.controller.camera.position.clone().addScaledVector(dir, 0.4).add(new THREE.Vector3(0.1, -0.15, 0)), dir.multiplyScalar(6).add(new THREE.Vector3(0, 2, 0)));
+        this.sound.hit('whoosh');
+      };
+      return;
+    }
+
     const first = s.uses === (def.uses ?? 1);
-    this.hands.play('drink');
-    this.sound.hit('gulp');
-    this.rules.apply(def.use, null);
-    s.uses -= 1;
-    if (first) this.worldEvent(s.id === 'beer' ? 'drank_beer' : s.id === 'energy' ? 'drank_energy' : s.id === 'cigarettes' ? 'smoked' : `used_${s.id}`, null);
-    this.bus.emit('player:used', { item: s.id });
-    if (s.uses <= 0) p.hands = def.leaves ? PlayerState.stack(def.leaves) : null;
-    if (p.drunk >= 3 && first && s.id === 'beer') this.hud.toast(p.drunk >= 5 ? 'The ground is closer than usual.' : 'You feel brave.');
+    const smoking = s.id === 'cigarette_lit';
+    this.hands.play(smoking ? 'puff' : 'drink');
+    if (!smoking && first && (s.id === 'beer' || s.id === 'energy')) this.sound.hit(s.id === 'beer' ? 'pop' : 'click');
+    this.peakFn = () => {
+      if (p.hands !== s) return;
+      this.sound.hit(smoking ? 'inhale' : 'gulp');
+      this.rules.apply(def.use, null);
+      s.uses -= 1;
+      if (smoking) {
+        this.hands.burn = s.uses / (def.uses ?? 8);
+        setTimeout(() => this.smoke.exhale(this.hands.mouthWorld(this.controller.camera), this.controller.forward()), 800);
+      }
+      if (first && !smoking) this.worldEvent(s.id === 'beer' ? 'drank_beer' : s.id === 'energy' ? 'drank_energy' : `used_${s.id}`, null);
+      this.bus.emit('player:used', { item: s.id });
+      if (s.uses <= 0) p.hands = def.leaves ? PlayerState.stack(def.leaves) : null;
+      if (p.drunk >= 3 && first && s.id === 'beer') this.hud.toast(p.drunk >= 5 ? 'The ground is closer than usual.' : 'You feel brave.');
+    };
   }
 
   private throwHeld() {
@@ -507,6 +573,7 @@ export class Game {
         n.walkTo(pp, n.position.distanceTo(pp) > 8);
         if (n.position.distanceTo(pp) < 1.5) {
           n.target = null;
+          this.controller.glanceAt(n.headPos);
           this.conversation.start(n, 'approach');
         }
         continue;
@@ -630,7 +697,6 @@ export class Game {
     // Mumble while an NPC's subtitle is typing out.
     const npc = this.conversation.npc;
     if (!npc) { this.lastSubtitleLen = 0; return; }
-    this.controller.lookTarget = npc.headPos;
     npc.look(this.controller.eye);
     this.mumbleT -= dt;
     const el = document.querySelector('#subtitle .what');

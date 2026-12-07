@@ -147,7 +147,7 @@
     {"id": "bozsi.bark.3", "topic": "bark", "when": ["mem:met"], "say": "Eat something."},
     {"id": "bozsi.bark.4", "topic": "bark", "when": ["drunk>=1"], "say": "You're walking strange."},
     {"id": "bozsi.bark.5", "topic": "bark", "when": ["holding=beer"], "say": "Drinking on the street. In front of a bench. In front of ME."},
-    {"id": "bozsi.bark.6", "topic": "bark", "when": ["holding=cigarettes"], "say": "Smoking. My husband smoked. Now he lives on the shelf. In a jar. A different jar."},
+    {"id": "bozsi.bark.6", "topic": "bark", "when": ["holding=cigarette_lit"], "say": "Smoking. My husband smoked. Now he lives on the shelf. In a jar. A different jar."},
     {"id": "bozsi.bark.7", "topic": "bark", "when": ["carrying"], "say": "Who's the party for? I'm not coming. | ...Who's coming?"},
     {"id": "bozsi.bark.8", "topic": "bark", "when": ["heard:owes_marika"], "say": "Pay Marika. Everyone's reading that notebook. I've read it twice."},
     {"id": "bozsi.bark.9", "topic": "bark", "when": ["heard:is_a_wizard"], "say": "Evening, wizard."},
@@ -158,6 +158,8 @@
     {"id": "bozsi.bark.14", "topic": "bark", "when": ["holding=plank"], "say": "Don't swing that near the bench."},
     {"id": "bozsi.bark.15", "topic": "bark", "when": ["health<60"], "say": "You're bleeding. On a Tuesday."},
     {"id": "bozsi.bark.16", "topic": "bark", "when": ["heard:wizard_ceremony"], "say": "Master. | *She doesn't look up.*"},
-    {"id": "bozsi.bark.17", "topic": "bark", "when": ["mem:met", "chance:0.4"], "say": "Shirt."}
+    {"id": "bozsi.bark.17", "topic": "bark", "when": ["mem:met", "chance:0.4"], "say": "Shirt."},
+    {"id": "bozsi.bye.1", "topic": "bye", "say": "Go. Eat something.", "end": true},
+    {"id": "bozsi.bye.2", "topic": "bye", "when": ["mem:met"], "say": "Go, go. I'll be here. I'm always here.", "end": true}
   ]
 }

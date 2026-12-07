@@ -31,7 +31,9 @@
     {"id": "generic.backs_off.1", "topic": "backs_off", "say": "...You're not worth it."},
     {"id": "generic.swing.1", "topic": "swing", "say": "Come here!"},
     {"id": "generic.berserk.1", "topic": "berserk", "say": "THAT'S IT."},
-    {"id": "generic.gave_up.1", "topic": "gave_up", "say": "Forget it."}
+    {"id": "generic.gave_up.1", "topic": "gave_up", "say": "Forget it."},
+    {"id": "generic.bye.1", "topic": "bye", "say": "Mhm. Bye.", "end": true},
+    {"id": "generic.bye.2", "topic": "bye", "say": "Okay. Go.", "end": true}
   ],
   "replies": [
     {"say": "Offer a beer", "when": ["has:beer", "!holding=beer"], "goto": "offer:beer"},

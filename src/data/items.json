@@ -1,5 +1,7 @@
 {
-  "cigarettes":   { "name": "Cigarettes (20)", "price": 400, "uses": 20, "use": ["calm+1"], "color": "#e8e2d0", "size": [0.06, 0.09, 0.025] },
+  "cigarettes":   { "name": "Cigarettes (20)", "price": 400, "uses": 20, "lights": "cigarette_lit", "color": "#e8e2d0", "size": [0.06, 0.09, 0.025] },
+  "cigarette_lit":{ "name": "Lit cigarette", "uses": 8, "use": ["calm+0.15"], "leaves": "butt", "durability": 1, "damage": 2, "throwDamage": 1, "color": "#f4f1ea", "size": [0.008, 0.008, 0.084] },
+  "butt":         { "name": "Cigarette butt", "durability": 1, "damage": 0, "throwDamage": 1, "color": "#d88a3a", "size": [0.008, 0.03, 0.008] },
   "beer":         { "name": "Beer", "price": 150, "uses": 3, "use": ["drunk+0.34"], "leaves": "empty_bottle", "durability": 1, "damage": 18, "throwDamage": 18, "color": "#5a3a12", "size": [0.07, 0.25, 0.07] },
   "energy":       { "name": "Energy drink", "price": 200, "uses": 2, "use": ["wired+0.5"], "leaves": "empty_can", "durability": 2, "damage": 4, "throwDamage": 8, "color": "#2b6cb0", "size": [0.065, 0.16, 0.065] },
   "case_beer":    { "name": "Case of beer (20)", "price": 2800, "twoHanded": true, "durability": 1, "damage": 45, "throwDamage": 45, "color": "#b8862b", "size": [0.4, 0.28, 0.3] },

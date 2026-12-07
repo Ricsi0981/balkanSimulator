@@ -77,6 +77,8 @@ export interface ItemDef {
   uses?: number;
   /** Effects on yourself when used (LMB). */
   use?: string[];
+  /** Using it takes one out and lights it: the held item becomes this (cigarettes → lit cigarette). */
+  lights?: string;
   /** What is left in your hand after the last use. */
   leaves?: string;
   /** Takes both hands. */

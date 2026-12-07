@@ -54,10 +54,35 @@ export class Sound {
     o.stop(c.currentTime + 0.12);
   }
 
+  private small(kind: 'pop' | 'click' | 'flame' | 'inhale') {
+    const c = this.ctx!;
+    const dur = { pop: 0.09, click: 0.04, flame: 0.5, inhale: 0.9 }[kind];
+    const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const t = i / d.length;
+      const env = kind === 'inhale' ? Math.sin(t * Math.PI) : kind === 'flame' ? Math.min(1, t * 20) * (1 - t) : Math.pow(1 - t, 6);
+      // Crackle: sparse spikes on top of breath noise
+      const crackle = kind === 'inhale' && Math.random() < 0.004 ? (Math.random() * 2 - 1) * 3 : 0;
+      d[i] = ((Math.random() * 2 - 1) * env * (kind === 'inhale' ? 0.25 : 1)) + crackle * env;
+    }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = kind === 'pop' ? 'bandpass' : kind === 'click' ? 'highpass' : kind === 'flame' ? 'bandpass' : 'bandpass';
+    f.frequency.value = { pop: 1400, click: 3000, flame: 700, inhale: 1800 }[kind];
+    f.Q.value = kind === 'pop' ? 4 : 0.8;
+    const g = c.createGain();
+    g.gain.value = { pop: 1.2, click: 0.6, flame: 0.35, inhale: 0.5 }[kind];
+    src.connect(f).connect(g).connect(this.master);
+    src.start();
+  }
+
   /** Dry, loud impacts that differ per kind (design §8.9). */
-  hit(kind: 'hit' | 'block' | 'whoosh' | 'break' | 'bag' | 'gulp' | 'coin') {
+  hit(kind: 'hit' | 'block' | 'whoosh' | 'break' | 'bag' | 'gulp' | 'coin' | 'pop' | 'click' | 'flame' | 'inhale') {
     const c = this.ctx;
     if (!c) return;
+    if (kind === 'pop' || kind === 'click' || kind === 'flame' || kind === 'inhale') { this.small(kind); return; }
     const dur = { hit: 0.12, block: 0.08, whoosh: 0.2, break: 0.35, bag: 0.18, gulp: 0.15, coin: 0.12 }[kind];
     const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
     const d = buf.getChannelData(0);
