@@ -1,0 +1,40 @@
+{
+  "lines": [
+    {"id": "generic.hello.1", "topic": "hello", "say": "Yes?"},
+    {"id": "generic.hello.2", "topic": "hello", "say": "Mhm?"},
+    {"id": "generic.greet.1", "topic": "greet", "say": "Mhm. Yes. Hello."},
+    {"id": "generic.greet.2", "topic": "greet", "say": "Okay. Hello. Good."},
+    {"id": "generic.greet.3", "topic": "greet", "when": ["drunk>=1"], "say": "You smell like beer. Hello."},
+    {"id": "generic.antagonize.1", "topic": "antagonize", "when": ["esc<=1"], "say": "Excuse me?", "do": ["mood=angry"]},
+    {"id": "generic.antagonize.2", "topic": "antagonize", "when": ["esc=2"], "say": "Say that again. Go on. Say it."},
+    {"id": "generic.antagonize.3", "topic": "antagonize", "when": ["esc>=3", "courage>=5"], "say": "Right.", "do": ["fight"]},
+    {"id": "generic.antagonize.4", "topic": "antagonize", "when": ["esc>=3", "courage<5"], "say": "I don't have time for this.", "do": ["leave", "fear+1"]},
+    {"id": "generic.silence.1", "topic": "silence", "say": "...Why are you looking at me like that?"},
+    {"id": "generic.silence.2", "topic": "silence", "when": ["count:stared>=2"], "say": "Okay. I'm going.", "end": true},
+    {"id": "generic.walkaway.1", "topic": "walkaway", "say": "Okay. Bye then."},
+    {"id": "generic.interrupted.1", "topic": "interrupted", "say": "I wasn't finished."},
+    {"id": "generic.fists.1", "topic": "fists", "say": "Put those down before you hurt yourself.", "replies": [{"say": "(lower your fists)", "goto": "greet"}]},
+    {"id": "generic.offer.1", "topic": "offer", "say": "What am I supposed to do with that?"},
+    {"id": "generic.offer:cigarette.1", "topic": "offer:cigarette", "say": "...Thanks.", "do": ["like+1", "esc=0", "mood=calm"]},
+    {"id": "generic.offer:beer.1", "topic": "offer:beer", "say": "For me? ...Okay. Okay. Thank you.", "do": ["take:beer", "like+3", "esc=0", "mood=cheerful", "event:gave_beer"]},
+    {"id": "generic.typed.1", "topic": "typed", "say": "What?"},
+    {"id": "generic.typed.2", "topic": "typed", "say": "...Okay."},
+    {"id": "generic.typed.3", "topic": "typed", "say": "I don't know what that means, and I'm not going to ask."},
+    {"id": "generic.typed:question.1", "topic": "typed:question", "say": "Why are you asking me?"},
+    {"id": "generic.typed:agree.1", "topic": "typed:agree", "say": "Good. Glad we agree. On whatever that was."},
+    {"id": "generic.surrender.1", "topic": "surrender", "say": "Okay! Okay. Enough. Enough.", "replies": [{"say": "I forgive you.", "do": ["like+2", "respect+1", "mood=calm"], "goto": "forgiven"}, {"say": "Say I'm the king of the estate.", "do": ["fear+2", "like-2", "event:humiliated_someone"], "goto": "humiliated"}, {"say": "Give me your money.", "do": ["fear+3", "like-5", "money+300", "event:robbed_someone"], "goto": "robbed"}, {"say": "Here. Have a beer.", "when": ["has:beer"], "do": ["take:beer", "like+4", "respect+2", "mood=cheerful", "event:made_up_after_fight"], "goto": "made_up"}], "noDefaults": true},
+    {"id": "generic.forgiven.1", "topic": "forgiven", "say": "...Thank you. I'll remember that.", "end": true},
+    {"id": "generic.humiliated.1", "topic": "humiliated", "say": "...You're the king of the estate. | Happy?", "end": true},
+    {"id": "generic.robbed.1", "topic": "robbed", "say": "Take it. Take it! I'm telling everyone.", "end": true},
+    {"id": "generic.made_up.1", "topic": "made_up", "say": "*You drink together in silence. It's nice.*", "end": true},
+    {"id": "generic.standoff.1", "topic": "standoff", "say": "You want to do this? Here? Now?"},
+    {"id": "generic.backs_off.1", "topic": "backs_off", "say": "...You're not worth it."},
+    {"id": "generic.swing.1", "topic": "swing", "say": "Come here!"},
+    {"id": "generic.berserk.1", "topic": "berserk", "say": "THAT'S IT."},
+    {"id": "generic.gave_up.1", "topic": "gave_up", "say": "Forget it."}
+  ],
+  "replies": [
+    {"say": "Offer a beer", "when": ["has:beer", "!holding=beer"], "goto": "offer:beer"},
+    {"say": "Offer a cigarette", "when": ["has:cigarettes"], "do": ["take:cigarette"], "goto": "offer:cigarette"}
+  ]
+}

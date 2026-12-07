@@ -1,0 +1,52 @@
+{
+  "wizard_candles": {
+    "card": ["...", "6:40 AM.", "The dirt lot.", "A ring of candles. Some are still lit.", "You are wearing a curtain."],
+    "wake": "dirt_lot", "hour": 6.66, "decor": "candles",
+    "do": ["give:curtain", "drunk=0", "flag:master", "unflag:ceremony_invited"],
+    "events": ["zoli:self:ceremony_done", "bozsi:heard:wizard_ceremony", "marika:heard:candle_thing"],
+    "wakeLine": { "speaker": "A voice from a balcony", "text": "Good morning, Master." }
+  },
+  "bench_party": {
+    "card": ["...", "4:30 AM.", "The roof. You don't remember the stairs.", "You are holding a door.", "It isn't your door."],
+    "wake": "flat_door", "hour": 4.5,
+    "do": ["take:case_beer", "drunk=1", "health-10", "flag:partied_with_bozsi", "unflag:banned"],
+    "events": ["bozsi:self:roof_party", "marika:heard:roof_party", "zoli:heard:roof_party"],
+    "wakeLine": { "speaker": "Somewhere upstairs", "text": "Has anyone seen my door?" }
+  },
+  "lost_to_bozsi": {
+    "card": ["...", "7:40 AM.", "Your bed. Tucked in.", "Bandaged. Neatly.", "On the table: soup, and a note.", "\"Eat. — B.\""],
+    "wake": "flat_door", "hour": 7.66,
+    "do": ["give:soup", "health=70", "drunk=0", "flag:beaten_by_bozsi"],
+    "events": ["bozsi:self:tucked_him_in", "marika:heard:beaten_by_grandma", "zoli:heard:beaten_by_grandma"]
+  },
+  "lost_to_zoli": {
+    "card": ["...", "5:15 AM.", "Under the lamp.", "Your feet are wet.", "It hasn't rained."],
+    "wake": "lamp", "hour": 5.25,
+    "do": ["health=60", "drunk=0", "flag:wet_feet"],
+    "events": ["zoli:self:won_wizard_duel", "bozsi:heard:zoli_beat_him"],
+    "wakeLine": { "speaker": "A voice from a balcony", "text": "The wizard won! Ilonka! The WIZARD won!" }
+  },
+  "lost_to_marika": {
+    "card": ["...", "8:00 AM.", "Outside the ABC.", "Somebody put a sign on you.", "It says: NO."],
+    "wake": "abc_door", "hour": 8,
+    "do": ["health=65", "drunk=0", "flag:banned"],
+    "events": ["marika:self:threw_him_out", "bozsi:heard:marika_fight"]
+  },
+  "lost_fight": {
+    "card": ["...", "Morning.", "The stairs. One shoe.", "Somebody's dog is looking at you."],
+    "wake": "flat_door", "hour": 7,
+    "do": ["health=60", "drunk=0"],
+    "events": ["bozsi:heard:he_cried"]
+  },
+  "wasted": {
+    "card": ["...", "6:05 AM.", "The stairwell. Fourth floor. Or third.", "You are holding someone else's door handle.", "Your wallet is lighter. Your pockets are heavier."],
+    "wake": "flat_door", "hour": 6.08,
+    "do": ["drunk=0", "money-300", "give:empty_bottle", "give:empty_bottle", "health-10"],
+    "events": ["bozsi:saw:passed_out_stairs", "marika:heard:found_on_stairs"],
+    "wakeLine": { "speaker": "A voice from upstairs", "text": "He's alive! Ilonka, he's alive. You owe me fifty." }
+  },
+  "generic": {
+    "card": ["...", "Morning."],
+    "wake": "flat_door", "hour": 7
+  }
+}

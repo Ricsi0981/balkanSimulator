@@ -1,0 +1,21 @@
+{
+  "cigarettes":   { "name": "Cigarettes (20)", "price": 400, "uses": 20, "use": ["calm+1"], "color": "#e8e2d0", "size": [0.06, 0.09, 0.025] },
+  "beer":         { "name": "Beer", "price": 150, "uses": 3, "use": ["drunk+0.34"], "leaves": "empty_bottle", "durability": 1, "damage": 18, "throwDamage": 18, "color": "#5a3a12", "size": [0.07, 0.25, 0.07] },
+  "energy":       { "name": "Energy drink", "price": 200, "uses": 2, "use": ["wired+0.5"], "leaves": "empty_can", "durability": 2, "damage": 4, "throwDamage": 8, "color": "#2b6cb0", "size": [0.065, 0.16, 0.065] },
+  "case_beer":    { "name": "Case of beer (20)", "price": 2800, "twoHanded": true, "durability": 1, "damage": 45, "throwDamage": 45, "color": "#b8862b", "size": [0.4, 0.28, 0.3] },
+  "case_energy":  { "name": "Case of energy drinks (24)", "price": 4500, "twoHanded": true, "durability": 1, "damage": 40, "throwDamage": 40, "color": "#2b6cb0", "size": [0.42, 0.2, 0.28] },
+  "empty_bottle": { "name": "Empty bottle", "deposit": 25, "durability": 1, "damage": 18, "throwDamage": 18, "color": "#3a5a2a", "size": [0.07, 0.25, 0.07] },
+  "empty_can":    { "name": "Empty can", "deposit": 25, "durability": 2, "damage": 3, "throwDamage": 6, "color": "#7a8a9a", "size": [0.065, 0.16, 0.065] },
+  "brick":        { "name": "Brick", "durability": 4, "damage": 22, "throwDamage": 28, "color": "#9c4a32", "size": [0.22, 0.07, 0.11] },
+  "plastic_chair":{ "name": "Plastic chair", "twoHanded": true, "durability": 4, "damage": 16, "throwDamage": 14, "color": "#e8e4da", "size": [0.5, 0.8, 0.5] },
+  "plank":        { "name": "Plank", "durability": 5, "damage": 20, "throwDamage": 12, "color": "#8a6a42", "size": [0.1, 1.4, 0.03] },
+  "carpet_beater":{ "name": "Carpet beater", "durability": 5, "damage": 10, "throwDamage": 6, "color": "#c9a86a", "size": [0.25, 0.8, 0.03] },
+  "car_part":     { "name": "Car part (Feri's)", "durability": 5, "damage": 20, "throwDamage": 18, "color": "#6a6e72", "size": [0.3, 0.2, 0.2] },
+  "trash_lid":    { "name": "Trash can lid", "durability": 5, "damage": 10, "throwDamage": 14, "color": "#3a4a3a", "size": [0.55, 0.04, 0.55] },
+  "watermelon":   { "name": "Watermelon", "price": 600, "durability": 1, "damage": 15, "throwDamage": 20, "color": "#2f6b2a", "size": [0.3, 0.26, 0.3] },
+  "shoe":         { "name": "A shoe (\"fish\")", "durability": 5, "damage": 5, "throwDamage": 8, "color": "#3a2a1a", "size": [0.12, 0.1, 0.28] },
+  "curtain":      { "name": "Somebody's curtain", "durability": 9, "damage": 1, "throwDamage": 1, "color": "#d9b84a", "size": [0.4, 0.5, 0.05] },
+  "soup":         { "name": "Bözsi néni's soup", "uses": 3, "use": ["health+15", "drunk-0.5"], "leaves": "empty_jar", "color": "#d8a040", "size": [0.12, 0.14, 0.12] },
+  "empty_jar":    { "name": "Empty jar (return to Bözsi néni)", "durability": 1, "damage": 12, "throwDamage": 15, "color": "#cfe0e0", "size": [0.12, 0.14, 0.12] },
+  "antenna":      { "name": "TV antenna (Zoli's staff)", "durability": 4, "damage": 12, "throwDamage": 8, "color": "#b0b4b8", "size": [0.04, 1.2, 0.04] }
+}
