@@ -44,7 +44,7 @@ export interface BlockBuild {
 
 // ------------------------------------------------------------------ geometry builder
 
-class Geo {
+export class Geo {
   pos: number[] = [];
   nor: number[] = [];
   uv: number[] = [];
@@ -77,7 +77,7 @@ class Geo {
 }
 
 /** A facade's local frame: a = along, y = up, d = outward from the wall plane. */
-class Frame {
+export class Frame {
   constructor(readonly O: THREE.Vector3, readonly A: THREE.Vector3, readonly N: THREE.Vector3, readonly L: number, readonly H: number) {}
   w(a: number, y: number, d: number) {
     return this.O.clone().addScaledVector(this.A, a).add(new THREE.Vector3(0, y, 0)).addScaledVector(this.N, d);
