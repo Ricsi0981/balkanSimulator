@@ -65,6 +65,10 @@ export class RiggedBody {
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
   private tmp = new THREE.Vector3();
+  /** Meshes with face morph targets (blink, mouthOpen, mouthWide, frown), if the model has them. */
+  private faces: THREE.Mesh[] = [];
+  private blinkT = 1 + Math.random() * 3;
+  private morph = { blink: 0, mouthOpen: 0, mouthWide: 0, frown: 0 };
 
   constructor(id: string, height: number, hunch: number) {
     const name = MODEL[id] ?? FALLBACK;
@@ -89,6 +93,7 @@ export class RiggedBody {
           if (mt.roughness < 0.55 && !/eye/i.test(mt.name)) mt.roughness = 0.7;
         }
       }
+      if ((m as THREE.Mesh).isMesh && m.morphTargetDictionary && 'blink' in m.morphTargetDictionary) this.faces.push(m);
       if ((o as THREE.Bone).isBone) this.bones[o.name] = o as THREE.Bone;
     });
     this.handL = this.socket('hand_l');
@@ -200,12 +205,37 @@ export class RiggedBody {
     this.lookBone('neck_01', this.headLook.y * 0.4, this.headLook.x * 0.4);
     this.lookBone('Head', this.headLook.y * 0.6, this.headLook.x * 0.6 + nod);
 
+    this.face(dt, a, k);
+
     // Carried things (staff, handbag) hang with gravity instead of spinning with the hand bone.
     this.root.updateWorldMatrix(true, true);
     const rq = this.root.getWorldQuaternion(this.q);
     for (const s of [this.handL, this.handR]) {
       const pq = s.parent!.getWorldQuaternion(new THREE.Quaternion());
       s.quaternion.copy(pq.invert().multiply(rq));
+    }
+  }
+
+  /** Blink every few seconds, mouth follows the syllables, brows drop when they're angry. */
+  private face(dt: number, a: AnimInput, k: ClipKey) {
+    if (!this.faces.length) return;
+    this.blinkT -= dt;
+    if (this.blinkT <= 0) this.blinkT = 2 + Math.random() * 4 + (Math.random() < 0.15 ? -1.8 : 0); // sometimes a double blink
+    const dead = k === 'down';
+    const target = {
+      blink: dead ? 1 : this.blinkT < 0.13 ? 1 : 0,
+      mouthOpen: a.talking && !dead ? a.mouth * 0.9 : 0,
+      mouthWide: a.talking && !dead ? Math.max(0, Math.sin(this.t * 4.1)) * a.mouth * 0.4 : 0,
+      frown: a.state === 'standoff' || a.state === 'windup' || a.state === 'swing' ? 1 : 0,
+    };
+    const m = this.morph;
+    m.blink = target.blink > m.blink ? target.blink : m.blink + (target.blink - m.blink) * Math.min(1, dt * 18);
+    m.mouthOpen += (target.mouthOpen - m.mouthOpen) * Math.min(1, dt * 22);
+    m.mouthWide += (target.mouthWide - m.mouthWide) * Math.min(1, dt * 10);
+    m.frown += (target.frown - m.frown) * Math.min(1, dt * 5);
+    for (const f of this.faces) {
+      const d = f.morphTargetDictionary!, inf = f.morphTargetInfluences!;
+      for (const key of Object.keys(m) as (keyof typeof m)[]) if (key in d) inf[d[key]] = m[key];
     }
   }
 

@@ -234,7 +234,7 @@ export class Game {
     this.handleInput();
     this.controller.update(dt);
     const moving = Math.hypot(this.input.held('KeyW') || this.input.held('KeyS') ? 1 : 0, this.input.held('KeyA') || this.input.held('KeyD') ? 1 : 0);
-    this.hands.update(dt, p, moving);
+    this.hands.update(dt, p, moving, this.controller.lookDelta);
     this.smoke.update(dt);
     this.world.dressing.update(this.elapsed, 0.5);
     // A lit cigarette smokes on its own.

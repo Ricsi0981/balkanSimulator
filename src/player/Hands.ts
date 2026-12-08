@@ -250,8 +250,19 @@ export class Hands {
     this.held = model;
   }
 
-  update(dt: number, s: PlayerState, moving: number) {
+  /** Inertia: hands trail behind fast mouse movement and settle back. */
+  private lag = new THREE.Vector2();
+  private lagV = new THREE.Vector2();
+
+  update(dt: number, s: PlayerState, moving: number, look?: THREE.Vector2) {
     this.t += dt;
+    if (look) {
+      // Spring toward the (clamped) mouse delta: quick flicks swing the hands, then they settle.
+      const tx = THREE.MathUtils.clamp(-look.x * 0.0011, -0.035, 0.035), ty = THREE.MathUtils.clamp(look.y * 0.0011, -0.03, 0.03);
+      this.lagV.x += ((tx - this.lag.x) * 160 - this.lagV.x * 18) * dt;
+      this.lagV.y += ((ty - this.lag.y) * 160 - this.lagV.y * 18) * dt;
+      this.lag.addScaledVector(this.lagV, dt);
+    }
     const id = s.hands?.id ?? null;
     if (id !== this.heldId) this.setHeld(id);
     const def = id ? ITEMS[id] : null;
@@ -359,7 +370,7 @@ export class Hands {
     const swayY = Math.sin(this.t * 0.8) * 0.008 * drunk;
     const shake = s.health < 40 ? (Math.random() - 0.5) * 0.004 : 0;
     const jitter = s.wired >= 1 ? (Math.random() - 0.5) * 0.003 * s.wired : 0;
-    const extra = new THREE.Vector3(swayX + bobX + shake + jitter, bob + breath + swayY, 0);
+    const extra = new THREE.Vector3(swayX + bobX + shake + jitter + this.lag.x, bob + breath + swayY + this.lag.y, 0);
 
     const lerpK = Math.min(1, dt * 14);
     for (const [hand, pos, rot, curl] of [[this.right, rPos, rRot, rCurl], [this.left, lPos, lRot, lCurl]] as const) {
