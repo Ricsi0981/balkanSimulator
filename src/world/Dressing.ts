@@ -447,15 +447,24 @@ export function dressWorld(scene: THREE.Scene, physics: Physics): Dressing {
 // ---------------------------------------------------------------- Balcony life
 
 /** Satellite dish, laundry or flower boxes on a balcony at (x,y,z); `out` points away from the wall. */
+const matCache = new Map<string, THREE.MeshStandardMaterial>();
+/** Shared materials for things repeated hundreds of times (keeps the baked draw calls low). */
+function cmat(color: string, extra: THREE.MeshStandardMaterialParameters = {}) {
+  const key = color + JSON.stringify(extra);
+  let m = matCache.get(key);
+  if (!m) { m = mat(color, extra); matCache.set(key, m); }
+  return m;
+}
+
 export function balconyLife(scene: THREE.Scene, x: number, y: number, z: number, out: THREE.Vector3, along: THREE.Vector3, r: number) {
   const g = new THREE.Group();
   if (r < 0.35) {
-    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 8, 0, Math.PI * 2, 0, 0.7), mat('#e8e6e0', { side: THREE.DoubleSide, roughness: 0.6 }));
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 8, 0, Math.PI * 2, 0, 0.7), cmat('#e8e6e0', { side: THREE.DoubleSide, roughness: 0.6 }));
     dish.rotation.x = Math.PI / 2;
     dish.position.y = 0.9;
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 5), mat('#777'));
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 5), cmat('#777'));
     arm.position.set(0, 0.9, -0.25); arm.rotation.x = Math.PI / 2;
-    const lnb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.1), mat('#333'));
+    const lnb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.1), cmat('#333'));
     lnb.position.set(0, 0.9, -0.5);
     g.add(dish, arm, lnb);
     g.rotation.x = -0.25;
@@ -463,17 +472,17 @@ export function balconyLife(scene: THREE.Scene, x: number, y: number, z: number,
     // Laundry on a balcony line
     const cols = ['#e8e4da', '#c94a3a', '#3a6ea8', '#f0c040', '#e88aa0'];
     for (let i = 0; i < 4; i++) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(0.3 + (i % 2) * 0.15, 0.45), new THREE.MeshStandardMaterial({ color: cols[(i + Math.floor(r * 10)) % 5], side: THREE.DoubleSide, roughness: 0.95 }));
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(0.3 + (i % 2) * 0.15, 0.45), cmat(cols[(i + Math.floor(r * 10)) % 5], { side: THREE.DoubleSide, roughness: 0.95 }));
       p.position.set(-0.7 + i * 0.45, 0.85, 0.15);
       g.add(p);
     }
   } else {
     // Flower boxes, red geraniums
-    const boxM = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.18, 0.22), mat('#7a4a2a'));
+    const boxM = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.18, 0.22), cmat('#7a4a2a'));
     boxM.position.set(0, 0.58, 0.55);
     g.add(boxM);
-    const flower = mat('#c42a2a', { roughness: 0.7 });
-    const leaf = mat('#3f6a2e');
+    const flower = cmat('#c42a2a', { roughness: 0.7 });
+    const leaf = cmat('#3f6a2e');
     for (let i = 0; i < 6; i++) {
       g.add(m(new THREE.SphereGeometry(0.09, 6, 5), leaf, -0.5 + i * 0.2, 0.72, 0.55));
       g.add(m(new THREE.SphereGeometry(0.05, 6, 4), flower, -0.5 + i * 0.2 + 0.03, 0.8, 0.5));
