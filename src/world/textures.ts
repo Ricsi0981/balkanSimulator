@@ -90,7 +90,7 @@ export function signTexture(text: string, color = '#ff3355', bg = '#111') {
   c.width = 512; c.height = 128;
   const g = c.getContext('2d')!;
   g.fillStyle = bg; g.fillRect(0, 0, 512, 128);
-  g.font = 'bold 96px Arial Black, Arial, sans-serif';
+  g.font = 'bold 96px Oswald, Arial Narrow, Arial';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.shadowColor = color; g.shadowBlur = 24;
   g.fillStyle = color; g.fillText(text, 256, 68);

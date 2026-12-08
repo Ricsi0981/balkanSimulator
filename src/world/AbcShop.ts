@@ -71,7 +71,7 @@ function posterTex(kind: number) {
     g.fillStyle = bg; g.fillRect(0, 0, 256, 360);
     g.fillStyle = kind === 0 || kind === 2 ? '#c4302b' : '#ffffff';
     g.textAlign = 'center';
-    g.font = 'bold 44px Arial Black, Arial';
+    g.font = 'bold 44px Oswald, Arial Narrow, Arial';
     const lines = [
       ['AKCIÓ!', 'PANEL', 'világos', '149 Ft'],
       ['VOLT!', 'energia', '', '199 Ft'],
@@ -79,7 +79,7 @@ function posterTex(kind: number) {
       ['LOTTÓ', 'ötös', 'itt', 'játszható'],
       ['FRISS', 'KENYÉR', 'reggel', '7-től'],
     ][kind];
-    lines.forEach((l, i) => { g.font = i === 0 ? 'bold 58px Arial Black, Arial' : 'bold 40px Arial'; g.fillText(l, 128, 80 + i * 80); });
+    lines.forEach((l, i) => { g.font = i === 0 ? 'bold 58px Oswald, Arial Narrow, Arial' : 'bold 40px Oswald, Arial Narrow, Arial'; g.fillText(l, 128, 80 + i * 80); });
     // Sun-faded
     g.fillStyle = 'rgba(255,255,240,0.22)'; g.fillRect(0, 0, 256, 360);
   });
@@ -97,15 +97,15 @@ function signTex() {
     g.fillStyle = lit ? '#000' : '#1a1c20'; g.fillRect(0, 0, 1024, 192);
     if (!lit) { g.fillStyle = '#e8e4da'; g.fillRect(260, 8, 740, 176); }
     g.textBaseline = 'middle';
-    g.font = 'bold 150px Arial Black, Arial';
+    g.font = 'bold 150px Oswald, Arial Narrow, Arial';
     g.fillStyle = lit ? '#ff3355' : '#c42a44';
     if (lit) { g.shadowColor = '#ff3355'; g.shadowBlur = 30; }
     g.fillText('ABC', 20, 100);
     g.shadowBlur = 0;
-    g.font = 'bold 74px Arial';
+    g.font = 'bold 74px Oswald, Arial Narrow, Arial';
     g.fillStyle = lit ? '#fff4d8' : '#2a3a6a';
     g.fillText('ÉLELMISZER', 300, 70);
-    g.font = 'bold 40px Arial';
+    g.font = 'bold 40px Oswald, Arial Narrow, Arial';
     g.fillStyle = lit ? '#ffe9b0' : '#4a4a4a';
     g.fillText('ital · dohány · lottó', 300, 145);
   };

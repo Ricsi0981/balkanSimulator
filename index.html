@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PANEL · talk prototype</title>
+  <title>PANEL</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23d8cfb4%22/%3E%3Crect x=%222%22 y=%222%22 width=%225%22 height=%224%22 fill=%22%23d9b84a%22/%3E%3Crect x=%229%22 y=%222%22 width=%225%22 height=%224%22 fill=%22%231c2a33%22/%3E%3Crect x=%222%22 y=%229%22 width=%225%22 height=%224%22 fill=%22%231c2a33%22/%3E%3Crect x=%229%22 y=%229%22 width=%225%22 height=%224%22 fill=%22%23d9b84a%22/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/src/ui/style.css" />
 </head>
@@ -24,15 +24,24 @@
     <div id="hardcut"><div class="lines"></div></div>
     <div id="debug"></div>
     <div id="start" class="screen">
-      <h1>PANEL</h1>
-      <p class="sub">Summer 2002. A housing estate. Talk prototype.</p>
+      <div class="tag">Nyár · 2002 · Lakótelep</div>
+      <h1>Panel</h1>
+      <p class="sub">Eight floors of concrete, one shop, and everybody knows your name.</p>
       <button id="play">Click to play</button>
       <button id="newgame" class="ghost">New game</button>
       <div class="controls">
-        <b>WASD</b> walk · <b>Shift</b> jog · <b>Space</b> jump · <b>Mouse</b> look<br />
-        <b>E</b> talk / pick up · <b>1–5</b> reply · <b>T</b> type anything · <b>G</b> offer / drop<br />
-        <b>LMB</b> use held item (drink, smoke, hit) · <b>RMB</b> raise fists / block · <b>Q</b> kick · <b>F</b> throw<br />
-        <b>Wheel</b> switch item · <b>Tab</b> wallet &amp; pockets · <b>Esc</b> pause · <b>F3</b> debug · <b>F4</b> +1 hour
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
+        <span><kbd>E</kbd> talk / pick up</span>
+        <span><kbd>LMB</kbd> drink, smoke, hit</span>
+        <span><kbd>Shift</kbd> jog · <kbd>Space</kbd> jump</span>
+        <span><kbd>1</kbd>–<kbd>5</kbd> reply · <kbd>T</kbd> type</span>
+        <span><kbd>RMB</kbd> fists / block</span>
+        <span><kbd>Wheel</kbd> switch item</span>
+        <span><kbd>G</kbd> offer / drop</span>
+        <span><kbd>Q</kbd> kick · <kbd>F</kbd> throw</span>
+        <span><kbd>Tab</kbd> wallet</span>
+        <span><kbd>Esc</kbd> pause · <kbd>F3</kbd> debug</span>
+        <span><kbd>F4</kbd> +1 hour</span>
       </div>
       <p class="hint">Silence is an answer. Walking off is an answer. People remember.</p>
     </div>
