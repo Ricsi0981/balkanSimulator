@@ -11,7 +11,10 @@ const game = new Game(canvas);
 playBtn.textContent = 'Loading…';
 playBtn.disabled = true;
 
-game.init().then(() => {
+// Signs and labels are drawn to canvases at init, so the fonts must be ready first.
+const fontsReady = Promise.all(['700 40px Oswald', '500 40px Oswald', '500 20px "Barlow Semi Condensed"'].map((f) => document.fonts.load(f))).catch(() => []);
+
+fontsReady.then(() => game.init()).then(() => {
   playBtn.textContent = Save.load() ? 'Continue' : 'Click to play';
   playBtn.disabled = false;
   game.applyQuality(loadQuality());

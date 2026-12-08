@@ -17,6 +17,7 @@ export class Hud {
   private barkEl = $('bark');
   private barkTimer = 0;
   private promptEl = $('prompt');
+  private crosshair = $('crosshair');
   private toasts = $('toasts');
   private wallet = $('wallet');
   private typedBox = $('typed');
@@ -31,8 +32,12 @@ export class Hud {
   }
 
   subtitle(speaker: string, text: string) {
-    this.who.textContent = speaker ? `${speaker}:` : '';
-    this.what.textContent = text;
+    this.who.textContent = speaker;
+    if (this.what.textContent !== text) {
+      // Restart the fade-in for each new line.
+      this.what.style.animation = 'none'; void this.what.offsetWidth; this.what.style.animation = '';
+      this.what.textContent = text;
+    }
   }
 
   showReplies(list: ReplyView[]) {
@@ -58,13 +63,14 @@ export class Hud {
     this.barkEl.innerHTML = '';
     const w = document.createElement('span');
     w.className = 'who';
-    w.textContent = `${speaker}:`;
+    w.textContent = speaker;
     this.barkEl.append(w, document.createTextNode(text));
     this.barkEl.classList.add('on');
     this.barkTimer = seconds;
   }
 
   prompt(key: string | null, text = '') {
+    this.crosshair.classList.toggle('aim', !!key);
     if (!key) { this.promptEl.innerHTML = ''; return; }
     this.promptEl.innerHTML = `<b>${key}</b>`;
     this.promptEl.append(document.createTextNode(text));

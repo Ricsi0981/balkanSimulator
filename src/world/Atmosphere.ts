@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameClock } from '../core/GameClock';
 import type { CourtyardBuild } from './Courtyard';
 import { lerp } from '../core/rng';
+import { Sky } from './Sky';
 
 interface Key { h: number; sky: string; fog: string; sun: string; sunI: number; hemiI: number; fogFar: number; night: number }
 
@@ -9,11 +10,11 @@ interface Key { h: number; sky: string; fog: string; sun: string; sunI: number; 
 const KEYS: Key[] = [
   { h: 0, sky: '#0b1220', fog: '#0d1422', sun: '#6a7aa8', sunI: 0.12, hemiI: 0.18, fogFar: 70, night: 1 },
   { h: 4.5, sky: '#0a0f1a', fog: '#0c111c', sun: '#5a6a98', sunI: 0.08, hemiI: 0.14, fogFar: 55, night: 1 },
-  { h: 6, sky: '#c9a6a0', fog: '#c2a59a', sun: '#ffc9a0', sunI: 1.2, hemiI: 0.5, fogFar: 130, night: 0.3 },
-  { h: 9, sky: '#9fd0d6', fog: '#c8d8d4', sun: '#fff6e8', sunI: 2.6, hemiI: 0.9, fogFar: 220, night: 0 },
-  { h: 15, sky: '#8ccad2', fog: '#cfdcd4', sun: '#fff2dc', sunI: 2.6, hemiI: 0.9, fogFar: 220, night: 0 },
-  { h: 18, sky: '#e8b07a', fog: '#d9a982', sun: '#ffb46a', sunI: 2.2, hemiI: 0.65, fogFar: 170, night: 0.1 },
-  { h: 20, sky: '#a8605a', fog: '#7a5a5a', sun: '#ff7a4a', sunI: 0.9, hemiI: 0.4, fogFar: 120, night: 0.5 },
+  { h: 6, sky: '#7d8fb0', fog: '#c2a59a', sun: '#ffc9a0', sunI: 1.2, hemiI: 0.5, fogFar: 130, night: 0.3 },
+  { h: 9, sky: '#4f8fc0', fog: '#cfdde0', sun: '#fff6e8', sunI: 2.6, hemiI: 0.9, fogFar: 220, night: 0 },
+  { h: 15, sky: '#4a8cc2', fog: '#d4dfdf', sun: '#fff2dc', sunI: 2.6, hemiI: 0.9, fogFar: 220, night: 0 },
+  { h: 18, sky: '#6f8fb4', fog: '#e8b88c', sun: '#ffb46a', sunI: 2.2, hemiI: 0.65, fogFar: 170, night: 0.1 },
+  { h: 20, sky: '#3c4a78', fog: '#c87a5c', sun: '#ff7a4a', sunI: 0.9, hemiI: 0.4, fogFar: 120, night: 0.5 },
   { h: 21.5, sky: '#1a2236', fog: '#1a2030', sun: '#6a7aa8', sunI: 0.15, hemiI: 0.22, fogFar: 85, night: 1 },
   { h: 24, sky: '#0b1220', fog: '#0d1422', sun: '#6a7aa8', sunI: 0.12, hemiI: 0.18, fogFar: 70, night: 1 },
 ];
@@ -25,6 +26,10 @@ export class Atmosphere {
   night = 0;
   private c1 = new THREE.Color();
   private c2 = new THREE.Color();
+  private sky: Sky;
+  private zen = new THREE.Color();
+  private hor = new THREE.Color();
+  private sunDir = new THREE.Vector3();
 
   constructor(private scene: THREE.Scene, private world: CourtyardBuild) {
     this.hemi = new THREE.HemisphereLight('#cfe3ff', '#6b5a3e', 0.8);
@@ -38,6 +43,7 @@ export class Atmosphere {
     this.fog = new THREE.Fog('#cfdcd4', 10, 200);
     scene.fog = this.fog;
     scene.background = new THREE.Color('#8ccad2');
+    this.sky = new Sky(scene);
   }
 
   private shadowRange = 34;
@@ -56,7 +62,7 @@ export class Atmosphere {
   private snapped = new THREE.Vector3();
   private lightQ = new THREE.Quaternion();
 
-  update(clock: GameClock, focus: THREE.Vector3, t: number) {
+  update(clock: GameClock, focus: THREE.Vector3, t: number, cam?: THREE.Vector3) {
     const h = clock.hour;
     let i = 0;
     while (i < KEYS.length - 2 && KEYS[i + 1].h <= h) i++;
@@ -90,6 +96,11 @@ export class Atmosphere {
     this.snapped.applyQuaternion(this.lightQ);
     this.sun.position.copy(this.snapped).add(dir);
     this.sun.target.position.copy(this.snapped);
+
+    this.zen.copy(mix(a.sky, b.sky));
+    this.hor.copy(this.fog.color);
+    this.sunDir.copy(dir).normalize();
+    this.sky.update(cam ?? focus, { zenith: this.zen, horizon: this.hor, sunDir: this.sunDir, sunCol: this.sun.color, night: this.night, t });
 
     // Lamps, windows and the ABC neon come alive at night.
     const n = this.night;

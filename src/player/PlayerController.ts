@@ -47,6 +47,13 @@ export class PlayerController {
   }
   /** Small camera kick for hits (combat stub, step 2 builds on it). */
   private punch = new THREE.Vector2();
+  // Game feel: landing dip (spring), strafe lean, jog FOV kick.
+  private dip = 0;
+  private dipV = 0;
+  private lean = 0;
+  private fovKick = 0;
+  /** This frame's mouse movement, for the hands to lag behind. */
+  readonly lookDelta = new THREE.Vector2();
   frozen = false;
 
   constructor(private physics: Physics, private input: Input, private state: PlayerState) {
@@ -139,7 +146,11 @@ export class PlayerController {
     const desired = { x: this.vel.x * dt, y: this.vy * dt, z: this.vel.z * dt };
     this.cc.computeColliderMovement(this.collider, desired);
     const mv = this.cc.computedMovement();
+    const wasGrounded = this.grounded;
+    const fallV = this.vy;
     this.grounded = this.cc.computedGrounded();
+    // Landing: knees take the hit, harder falls dip deeper.
+    if (this.grounded && !wasGrounded && fallV < -2) { this.dipV -= Math.min(2.2, -fallV * 0.28); this.onStep?.(true); }
     if (this.grounded && this.vy < 0) this.vy = 0;
     const t = this.body.translation();
     this.body.setNextKinematicTranslation({ x: t.x + mv.x, y: t.y + mv.y, z: t.z + mv.z });
@@ -151,9 +162,17 @@ export class PlayerController {
       this.bobT += dt * moving * 2.6;
       if (Math.floor(this.bobT / Math.PI) !== before && moving > 0.5) this.onStep?.(moving > WALK * 1.2);
     }
-    const bob = SETTINGS.headBob ? Math.sin(this.bobT) * 0.035 * Math.min(1, moving / WALK) : 0;
+    const amp = Math.min(1.4, moving / WALK);
+    // Bob: a dip on each footfall (|sin|) plus a slow side-to-side as weight moves foot to foot.
+    const bob = SETTINGS.headBob ? -Math.abs(Math.sin(this.bobT)) * 0.045 * amp + 0.022 * amp : 0;
+    const side = SETTINGS.headBob ? Math.cos(this.bobT) * 0.018 * amp : 0;
+    // Dip spring
+    this.dipV += (-this.dip * 90 - this.dipV * 12) * dt;
+    this.dip += this.dipV * dt;
     const feetY = t.y + mv.y - HALF - RADIUS;
-    this.camera.position.set(t.x + mv.x, feetY + EYE + bob, t.z + mv.z);
+    const rightX = Math.cos(this.yaw), rightZ = -Math.sin(this.yaw);
+    this.camera.position.set(t.x + mv.x + rightX * side, feetY + EYE + bob + this.dip * 0.12, t.z + mv.z + rightZ * side);
+    this.lookDelta.set(this.frozen ? 0 : this.input.mouseDX, this.frozen ? 0 : this.input.mouseDY);
 
     this.punch.multiplyScalar(Math.max(0, 1 - dt * 10));
     let sway = 0, swayP = 0;
@@ -163,8 +182,12 @@ export class PlayerController {
       sway = Math.sin(tt * 0.9) * k;
       swayP = Math.sin(tt * 1.3) * k * 0.5;
     }
-    this.camera.rotation.set(this.pitch + this.punch.y * 0.05 + swayP, this.yaw + this.punch.x * 0.05, sway * 0.6);
-    this.camera.fov = SETTINGS.fov + (s.wired >= 1 ? Math.min(8, s.wired * 3) : 0);
+    // Lean slightly into strafes; a touch of roll with the step rhythm.
+    this.lean += ((this.frozen ? 0 : -r) * 0.018 - this.lean) * Math.min(1, dt * 6);
+    const stepRoll = SETTINGS.headBob ? Math.cos(this.bobT) * 0.004 * amp : 0;
+    this.camera.rotation.set(this.pitch + this.punch.y * 0.05 + swayP + this.dip * 0.03, this.yaw + this.punch.x * 0.05, sway * 0.6 + this.lean + stepRoll);
+    this.fovKick += ((moving > WALK * 1.3 ? 5 : 0) - this.fovKick) * Math.min(1, dt * 4);
+    this.camera.fov = SETTINGS.fov + this.fovKick + (s.wired >= 1 ? Math.min(8, s.wired * 3) : 0);
     this.camera.updateProjectionMatrix();
   }
 }

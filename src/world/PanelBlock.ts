@@ -174,7 +174,7 @@ function wallTexture(style: BlockStyle, f: Frame, cols: number, openings: Openin
     g.save();
     g.translate(X(2 + rnd() * (f.L - 6)), Y(0.9 + rnd() * 0.3));
     g.rotate(-0.08 + rnd() * 0.16);
-    g.font = `bold ${Math.round(0.45 * sy)}px Arial Black, Arial, sans-serif`;
+    g.font = `bold ${Math.round(0.5 * sy)}px Oswald, Arial Narrow, sans-serif`;
     g.fillStyle = ['rgba(30,30,40,0.75)', 'rgba(150,30,30,0.7)', 'rgba(30,70,140,0.7)'][Math.floor(rnd() * 3)];
     g.fillText(['ZOLI KIRÁLY', 'FTC', 'NO PARKING (RIVER)', 'B. + T. 4EVER', 'ÖCSI'][Math.floor(rnd() * 5)], 0, 0);
     g.restore();
