@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadPeople } from '../npc/Rigged';
 import { Physics } from '../world/Physics';
 import { buildCourtyard, type CourtyardBuild } from '../world/Courtyard';
 import { Atmosphere } from '../world/Atmosphere';
@@ -96,7 +97,7 @@ export class Game {
   }
 
   async init() {
-    await this.physics.init();
+    await Promise.all([this.physics.init(), loadPeople()]);
     this.world = buildCourtyard(this.scene, this.physics);
     this.atmosphere = new Atmosphere(this.scene, this.world);
     this.props = new Props(this.scene, this.physics);

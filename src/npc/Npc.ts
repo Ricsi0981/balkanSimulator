@@ -4,6 +4,7 @@ import { Physics, RAPIER } from '../world/Physics';
 import type { Spot } from '../world/Courtyard';
 import { clamp } from '../core/rng';
 import { Body, type AnimInput } from './Body';
+import { RiggedBody, hasRigged } from './Rigged';
 import { OUTFITS, DEFAULT_OUTFIT } from './outfits';
 import { itemModel } from '../art/itemModels';
 
@@ -43,7 +44,7 @@ export class Npc {
   readonly card: NpcCard;
   readonly group = new THREE.Group();
   /** The visible person (jointed, animated). */
-  readonly look3d: Body;
+  readonly look3d: Body | RiggedBody;
   collider: RAPIER.Collider;
   private body: RAPIER.RigidBody;
 
@@ -81,7 +82,8 @@ export class Npc {
     this.health = card.health;
 
     const h = card.height;
-    this.look3d = new Body(h, OUTFITS[card.id] ?? DEFAULT_OUTFIT);
+    const outfit = OUTFITS[card.id] ?? DEFAULT_OUTFIT;
+    this.look3d = hasRigged() ? new RiggedBody(card.id, h, outfit.hunch) : new Body(h, outfit);
     this.group.add(this.look3d.root);
     this.addProps(card);
     scene.add(this.group);
