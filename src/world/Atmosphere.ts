@@ -31,16 +31,30 @@ export class Atmosphere {
     scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight('#fff2dc', 2.5);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    const s = this.sun.shadow.camera;
-    s.left = -45; s.right = 45; s.top = 45; s.bottom = -45; s.near = 1; s.far = 200;
-    this.sun.shadow.bias = -0.0004;
-    this.sun.shadow.normalBias = 0.03;
+    this.setShadowQuality(4096, 34);
+    this.sun.shadow.bias = -0.0002;
+    this.sun.shadow.normalBias = 0.04;
     scene.add(this.sun, this.sun.target);
     this.fog = new THREE.Fog('#cfdcd4', 10, 200);
     scene.fog = this.fog;
     scene.background = new THREE.Color('#8ccad2');
   }
+
+  private shadowRange = 34;
+
+  /** Shadow map resolution and the half-size of the box around the player it covers. */
+  setShadowQuality(mapSize: number, range: number) {
+    this.shadowRange = range;
+    this.sun.shadow.mapSize.set(mapSize, mapSize);
+    const s = this.sun.shadow.camera;
+    s.left = -range; s.right = range; s.top = range; s.bottom = -range; s.near = 1; s.far = 220;
+    s.updateProjectionMatrix();
+    this.sun.shadow.map?.dispose();
+    this.sun.shadow.map = null as unknown as THREE.WebGLRenderTarget;
+  }
+
+  private snapped = new THREE.Vector3();
+  private lightQ = new THREE.Quaternion();
 
   update(clock: GameClock, focus: THREE.Vector3, t: number) {
     const h = clock.hour;
@@ -64,8 +78,18 @@ export class Atmosphere {
     const elev = isDay ? Math.max(0.12, Math.sin(dayT)) : 0.6;
     const az = isDay ? lerp(-1.2, 1.9, (h - 6) / 15) : 0.8;
     const dir = new THREE.Vector3(Math.cos(az) * Math.cos(Math.asin(elev)), elev, Math.sin(az) * Math.cos(Math.asin(elev))).multiplyScalar(80);
-    this.sun.position.copy(focus).add(dir);
-    this.sun.target.position.copy(focus);
+    // Follow the player, but snap to whole shadow-map texels in light space so shadow
+    // edges don't swim and crawl as you walk.
+    const texel = (this.shadowRange * 2) / this.sun.shadow.mapSize.x;
+    const look = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
+    this.lightQ.setFromRotationMatrix(look);
+    const inv = this.lightQ.clone().invert();
+    this.snapped.copy(focus).applyQuaternion(inv);
+    this.snapped.x = Math.round(this.snapped.x / texel) * texel;
+    this.snapped.y = Math.round(this.snapped.y / texel) * texel;
+    this.snapped.applyQuaternion(this.lightQ);
+    this.sun.position.copy(this.snapped).add(dir);
+    this.sun.target.position.copy(this.snapped);
 
     // Lamps, windows and the ABC neon come alive at night.
     const n = this.night;

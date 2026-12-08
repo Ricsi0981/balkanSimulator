@@ -89,7 +89,9 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
 
   const pathTex = noiseTexture('#b9b3a3', '#6d675c', 5000);
   pathTex.repeat.set(2, 20);
-  const pathMat = mat('#ffffff', { map: pathTex });
+  // Flat ground layers get a polygon offset so they never flicker against the ground.
+  const decal = (n: number) => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n * 2 });
+  const pathMat = mat('#ffffff', { map: pathTex, ...decal(1) });
   const path = (x: number, z: number, w: number, d: number) => {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
     p.rotation.x = -Math.PI / 2;
@@ -105,7 +107,7 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
 
   const dirtTex = noiseTexture('#8a7458', '#4a3a28', 7000);
   dirtTex.repeat.set(4, 4);
-  const dirt = new THREE.Mesh(new THREE.PlaneGeometry(18, 13), mat('#ffffff', { map: dirtTex }));
+  const dirt = new THREE.Mesh(new THREE.PlaneGeometry(18, 13), mat('#ffffff', { map: dirtTex, ...decal(2) }));
   dirt.rotation.x = -Math.PI / 2;
   dirt.position.set(-4, 0.03, 22);
   dirt.receiveShadow = true;
@@ -151,7 +153,8 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
         const t = (c + 0.5) / cols;
         const along = (alongX ? b.x[0] : b.z[0]) + t * len;
         const y = f * FLOOR_H + 0.5;
-        const out = alongX ? (sign > 0 ? b.z[1] : b.z[0]) + sign * 0.6 : (sign > 0 ? b.x[1] : b.x[0]) + sign * 0.6;
+        // +0.62 (not 0.6) so the slab's back face isn't coplanar with the wall (z-fighting).
+        const out = alongX ? (sign > 0 ? b.z[1] : b.z[0]) + sign * 0.62 : (sign > 0 ? b.x[1] : b.x[0]) + sign * 0.62;
         const bw = (len / cols) * 0.84;
         if (alongX) box(bw, 1.0, 1.2, balMat, along, y, out, false);
         else box(1.2, 1.0, bw, balMat, out, y, along, false);

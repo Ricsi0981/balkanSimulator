@@ -535,12 +535,12 @@ export function stockShop(scene: THREE.Scene) {
   tt.colorSpace = THREE.SRGBColorSpace;
   tt.wrapS = tt.wrapT = THREE.RepeatWrapping;
   tt.repeat.set(6, 5);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(11.7, 9.7), new THREE.MeshStandardMaterial({ map: tt, roughness: 0.55 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(11.7, 9.7), new THREE.MeshStandardMaterial({ map: tt, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(14, 0.04, 23);
   floor.receiveShadow = true;
   scene.add(floor);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(11.7, 9.7), mat('#d8d4c8'));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(11.7, 9.7), mat('#d8d4c8', { emissive: new THREE.Color('#3a3a36'), emissiveIntensity: 1 }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(14, 3.55, 23);
   scene.add(ceil);
