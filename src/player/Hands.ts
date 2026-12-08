@@ -140,7 +140,13 @@ class Hand {
     this.pinch.rotation.set(0, 0.35, 0);
     this.root.add(this.pinch);
 
-    if (left) this.root.scale.x = -1;
+    // The geometry above is built as a LEFT hand (thumb on +x with the palm down). The right
+    // hand is its mirror image; held items and the cigarette are un-mirrored so labels read right.
+    if (!left) {
+      this.root.scale.x = -1;
+      this.anchor.scale.x = -1;
+      this.pinch.scale.x = -1;
+    }
     this.root.traverse((o) => { o.renderOrder = 2; });
   }
 
@@ -360,7 +366,9 @@ export class Hands {
       const target = pos.clone().add(extra);
       if (hand === this.left) target.x = -target.x;
       hand.root.position.lerp(target, lerpK);
-      const rx = rot.x, ry = hand === this.left ? -rot.y : rot.y, rz = hand === this.left ? -rot.z : rot.z;
+      // Poses are written for the right hand. Right: mirrored geometry, so roll (z) flips so the
+      // palm faces in and the back of the hand faces out. Left: mirror of the right pose.
+      const rx = rot.x, ry = hand === this.left ? -rot.y : rot.y, rz = hand === this.left ? rot.z : -rot.z;
       hand.root.rotation.x += (rx - hand.root.rotation.x) * lerpK;
       hand.root.rotation.y += (ry - hand.root.rotation.y) * lerpK;
       hand.root.rotation.z += (rz - hand.root.rotation.z) * lerpK;
