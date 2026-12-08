@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { Physics, RAPIER } from './Physics';
 import { ITEMS } from '../data/items';
 import type { Stack } from '../player/PlayerState';
+import { itemModel, itemHalfExtents, itemCenterOffset } from '../art/itemModels';
 
 export interface Prop {
   id: number;
   stack: Stack;
-  mesh: THREE.Mesh;
+  mesh: THREE.Object3D;
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
   /** Seconds since thrown; >0 means it's a live projectile. */
@@ -25,18 +26,16 @@ export class Props {
 
   spawn(stack: Stack, pos: THREE.Vector3, vel?: THREE.Vector3): Prop {
     const def = ITEMS[stack.id];
-    const [x, y, z] = def?.size ?? [0.2, 0.2, 0.2];
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(x, y, z),
-      new THREE.MeshStandardMaterial({ color: def?.color ?? '#888', roughness: 0.6 }),
-    );
-    mesh.castShadow = true;
+    const mesh = itemModel(stack.id);
     this.scene.add(mesh);
+    const half = itemHalfExtents(stack.id);
+    const center = itemCenterOffset(stack.id);
     const body = this.physics.world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setLinearDamping(0.2).setAngularDamping(0.4).setCcdEnabled(true),
     );
     const collider = this.physics.world.createCollider(
-      RAPIER.ColliderDesc.cuboid(x / 2, y / 2, z / 2).setDensity(def?.twoHanded ? 60 : 300).setRestitution(0.2).setFriction(0.8),
+      RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(center.x, center.y, center.z)
+        .setDensity(def?.twoHanded ? 60 : 300).setRestitution(0.2).setFriction(0.8),
       body,
     );
     const id = this.nextId++;
@@ -56,7 +55,6 @@ export class Props {
 
   remove(p: Prop) {
     this.scene.remove(p.mesh);
-    p.mesh.geometry.dispose();
     this.physics.world.removeRigidBody(p.body);
     this.list = this.list.filter((q) => q !== p);
   }

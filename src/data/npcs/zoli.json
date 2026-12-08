@@ -132,6 +132,8 @@
     {"id": "zoli.backs_off.1", "topic": "backs_off", "say": "The river tells me to retreat. | I don't agree with the river. But I obey."},
     {"id": "zoli.berserk.1", "topic": "berserk", "say": "THE RIVER RISES!"},
     {"id": "zoli.gave_up.1", "topic": "gave_up", "say": "The river will find you. It's slow, but it's wet."},
-    {"id": "zoli.surrender.1", "topic": "surrender", "say": "You've beaten a wizard. | You know what that makes you. | ...Tired. It makes you tired. Me too.", "replies": [{"say": "I forgive you.", "do": ["like+2", "respect+1", "mood=calm"], "goto": "forgiven"}, {"say": "Say I'm the king of the estate.", "do": ["fear+2", "like-2", "event:humiliated_someone"], "goto": "humiliated"}, {"say": "Give me your money.", "do": ["fear+3", "like-5", "money+300", "event:robbed_someone"], "goto": "robbed"}, {"say": "Here. Have a beer.", "when": ["has:beer"], "do": ["take:beer", "like+4", "respect+2", "mood=cheerful", "event:made_up_after_fight"], "goto": "made_up"}], "noDefaults": true}
+    {"id": "zoli.surrender.1", "topic": "surrender", "say": "You've beaten a wizard. | You know what that makes you. | ...Tired. It makes you tired. Me too.", "replies": [{"say": "I forgive you.", "do": ["like+2", "respect+1", "mood=calm"], "goto": "forgiven"}, {"say": "Say I'm the king of the estate.", "do": ["fear+2", "like-2", "event:humiliated_someone"], "goto": "humiliated"}, {"say": "Give me your money.", "do": ["fear+3", "like-5", "money+300", "event:robbed_someone"], "goto": "robbed"}, {"say": "Here. Have a beer.", "when": ["has:beer"], "do": ["take:beer", "like+4", "respect+2", "mood=cheerful", "event:made_up_after_fight"], "goto": "made_up"}], "noDefaults": true},
+    {"id": "zoli.bye.1", "topic": "bye", "say": "Left side!", "end": true},
+    {"id": "zoli.bye.2", "topic": "bye", "when": ["mem:met"], "say": "Go with the current.", "end": true}
   ]
 }

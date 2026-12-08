@@ -84,6 +84,7 @@ export class Combat {
       return 0;
     }
     this.hooks.sound('hit');
+    target.hitT = 0.3;
     target.health -= dmg;
     target.windup = 0;
     if (this.npc !== target) this.startFight(target, true);
@@ -184,6 +185,7 @@ export class Combat {
   }
 
   private npcSwing(n: Npc, dist: number) {
+    n.swingT = 0.35;
     if (dist > 2.3) { this.hooks.sound('whoosh'); return; }
     const p = this.player;
     let dmg = n.card.invincible ? 34 : 10 + n.card.temper;

@@ -125,6 +125,8 @@
     {"id": "marika.swing.2", "topic": "swing", "say": "Out!"},
     {"id": "marika.backs_off.1", "topic": "backs_off", "say": "Get out. Before I remember your face."},
     {"id": "marika.berserk.1", "topic": "berserk", "say": "THE NOTEBOOK HAS SPACE FOR YOUR FUNERAL."},
-    {"id": "marika.surrender.1", "topic": "surrender", "say": "Fine! Fine. You win. | Take whatever. Not the melon.", "replies": [{"say": "I forgive you.", "do": ["like+2", "respect+1", "mood=calm"], "goto": "forgiven"}, {"say": "Say I'm the king of the estate.", "do": ["fear+2", "like-2", "event:humiliated_someone"], "goto": "humiliated"}, {"say": "Give me your money.", "do": ["fear+3", "like-5", "money+300", "event:robbed_someone"], "goto": "robbed"}, {"say": "Here. Have a beer.", "when": ["has:beer"], "do": ["take:beer", "like+4", "respect+2", "mood=cheerful", "event:made_up_after_fight"], "goto": "made_up"}], "noDefaults": true}
+    {"id": "marika.surrender.1", "topic": "surrender", "say": "Fine! Fine. You win. | Take whatever. Not the melon.", "replies": [{"say": "I forgive you.", "do": ["like+2", "respect+1", "mood=calm"], "goto": "forgiven"}, {"say": "Say I'm the king of the estate.", "do": ["fear+2", "like-2", "event:humiliated_someone"], "goto": "humiliated"}, {"say": "Give me your money.", "do": ["fear+3", "like-5", "money+300", "event:robbed_someone"], "goto": "robbed"}, {"say": "Here. Have a beer.", "when": ["has:beer"], "do": ["take:beer", "like+4", "respect+2", "mood=cheerful", "event:made_up_after_fight"], "goto": "made_up"}], "noDefaults": true},
+    {"id": "marika.bye.1", "topic": "bye", "say": "Close the door.", "end": true},
+    {"id": "marika.bye.2", "topic": "bye", "when": ["mem:met"], "say": "Mhm.", "end": true}
   ]
 }

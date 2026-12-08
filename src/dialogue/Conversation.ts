@@ -17,6 +17,13 @@ const DEFAULT_REPLIES: Reply[] = [
   { say: 'Be nice', goto: 'greet' },
   { say: 'Antagonize', goto: 'antagonize', do: ['esc+1'] },
 ];
+/** Offered when a line has nothing written to answer it, so talks never dead-end. */
+const BYE: Reply = { say: 'Bye', goto: 'bye' };
+
+/** Seconds a finished beat stays on screen before the next one: reading time. */
+export function holdTime(text: string, wired: boolean) {
+  return (0.9 + text.length * 0.035) * (wired ? 0.6 : 1);
+}
 
 const SILENCE_SECONDS = 6;
 const WALKAWAY_DIST = 4.5;
@@ -53,6 +60,8 @@ export class Conversation {
   private lastFists = false;
   private endAfterNext = false;
   private complainedAboutInterrupt = false;
+  private repliesShown = false;
+  private hold = 0;
   private afterInterrupt: Reply | null = null;
 
   constructor(
@@ -75,6 +84,7 @@ export class Conversation {
   start(npc: Npc, topic: string) {
     this.npc = npc;
     npc.brain = 'talk';
+    npc.target = null; // stop walking: you're talking now
     this.silences = 0;
     this.complainedAboutInterrupt = false;
     this.afterInterrupt = null;
@@ -107,6 +117,10 @@ export class Conversation {
     if (line.end) res.end = true;
     this.pending = res;
     this.buildReplies();
+    // Replies appear once the first beat is out; choosing before the line ends interrupts.
+    this.hud.showReplies([]);
+    this.repliesShown = false;
+    this.hold = 0;
     return true;
   }
 
@@ -121,6 +135,7 @@ export class Conversation {
       list = list.slice(0, 3);
       if (list.length < 3) list = list.concat(GLOBAL_REPLIES.filter((r) => checkAll(r.when, ctx)).slice(0, 1));
       list = list.concat(DEFAULT_REPLIES);
+      if (!line.replies?.length) list.push(BYE);
     }
     list = list.slice(0, 5);
     // Wasted: one reply, misspelled. You don't get to choose anymore.
@@ -134,7 +149,7 @@ export class Conversation {
     const views: ReplyView[] = this.replies.map((r, i) => ({
       key: i + 1,
       text: garble(r.say, this.player.drunk),
-      isDefault: DEFAULT_REPLIES.includes(r),
+      isDefault: DEFAULT_REPLIES.includes(r) || r === BYE,
     }));
     this.hud.showReplies(views);
   }
@@ -178,6 +193,7 @@ export class Conversation {
     this.playerLine = garble(text, this.player.drunk);
     this.hud.subtitle('You', this.playerLine);
     this.hud.showReplies([]);
+    this.repliesShown = false;
     this.phase = 'player';
     this.wait = Math.min(1.4, 0.5 + text.length * 0.025);
     this.nextTopic = next;
@@ -188,6 +204,12 @@ export class Conversation {
   offer() {
     if (!this.npc || !this.player.holding) return;
     const id = this.player.holding;
+    if (id === 'cigarette_lit') {
+      // Hand them your lit one. Some people take it.
+      this.showPlayer('(offers your cigarette)', 'offer:cigarette');
+      this.rules.apply(['take:held'], this.npc);
+      return;
+    }
     if (id === 'cigarettes') {
       // You offer one, not the pack.
       this.rules.apply(['take:cigarette'], this.npc);
@@ -205,6 +227,7 @@ export class Conversation {
     this.input.typing = true;
     const text = await this.hud.typed();
     this.input.typing = false;
+    this.input.lock();
     if (!this.npc) return;
     if (!text) { this.phase = prev; return; }
     const intent = await this.typedProvider.interpret(text, this.npc);
@@ -256,7 +279,7 @@ export class Conversation {
     if (this.input.pressed('KeyT')) { void this.typeReply(); return; }
     if (this.input.pressed('KeyG') && this.player.holding && this.phase !== 'closing') { this.offer(); return; }
     for (let k = 1; k <= 5; k++) {
-      if (this.input.pressed(`Digit${k}`) && (this.phase === 'speaking' || this.phase === 'waiting')) {
+      if (this.input.pressed(`Digit${k}`) && this.repliesShown && (this.phase === 'speaking' || this.phase === 'waiting')) {
         this.choose(k - 1);
         return;
       }
@@ -285,9 +308,12 @@ export class Conversation {
         this.chars += dt * speed;
         const text = this.beats[this.beat];
         this.hud.subtitle(npc.card.name, text.slice(0, Math.floor(this.chars)));
-        if (this.chars >= text.length + speed * 0.6) {
-          if (this.beat < this.beats.length - 1) { this.beat++; this.chars = 0; }
-          else this.finishLine();
+        if (this.chars >= text.length) {
+          if (!this.repliesShown) { this.repliesShown = true; this.renderReplies(); }
+          this.hold += dt;
+          if (this.beat < this.beats.length - 1) {
+            if (this.hold >= holdTime(text, this.player.wired >= 1)) { this.beat++; this.chars = 0; this.hold = 0; }
+          } else this.finishLine();
         }
         break;
       }
@@ -336,7 +362,7 @@ export class Conversation {
     const p = this.pending!;
     if (p.end || p.fight || p.hardcut || p.leave || this.replies.length === 0) {
       this.phase = 'closing';
-      this.wait = p.hardcut ? 1.0 : 1.6;
+      this.wait = p.hardcut ? 1.2 : holdTime(this.beats[this.beats.length - 1] ?? '', false) + 0.4;
     } else {
       this.phase = 'waiting';
       this.silenceT = 0;

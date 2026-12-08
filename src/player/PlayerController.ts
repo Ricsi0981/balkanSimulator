@@ -34,9 +34,17 @@ export class PlayerController {
   private vel = new THREE.Vector3();
   private vy = 0;
   grounded = true;
+  /** Fired on each footfall (run = sprinting). */
+  onStep: ((run: boolean) => void) | null = null;
   private bobT = 0;
   /** A gentle pull toward whoever you're talking to (never locks the view). */
   lookTarget: THREE.Vector3 | null = null;
+  private glanceT = 0;
+
+  glanceAt(p: THREE.Vector3, seconds = 1.2) {
+    this.lookTarget = p.clone();
+    this.glanceT = seconds;
+  }
   /** Small camera kick for hits (combat stub, step 2 builds on it). */
   private punch = new THREE.Vector2();
   frozen = false;
@@ -93,13 +101,15 @@ export class PlayerController {
       this.pitch -= this.input.mouseDY * SETTINGS.sensitivity;
     }
     this.pitch = clamp(this.pitch, -1.45, 1.45);
-    if (this.lookTarget) {
-      // Lean the view gently toward the speaker; you can still look away.
+    this.glanceT -= dt;
+    if (Math.abs(this.input.mouseDX) + Math.abs(this.input.mouseDY) > 2) this.glanceT = 0; // you're in control
+    if (this.lookTarget && this.glanceT > 0) {
+      // When someone walks up and talks, glance at them once; any mouse movement cancels it.
       const d = this.lookTarget.clone().sub(this.camera.position);
       const targetYaw = Math.atan2(-d.x, -d.z);
       let diff = targetYaw - this.yaw;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      if (Math.abs(diff) < 1.0) this.yaw += diff * Math.min(1, dt * 1.2);
+      if (Math.abs(diff) < 2.2) this.yaw += diff * Math.min(1, dt * 3);
     }
 
     // ----- Move -----
@@ -136,7 +146,11 @@ export class PlayerController {
 
     // ----- Camera -----
     const moving = Math.hypot(this.vel.x, this.vel.z);
-    if (this.grounded) this.bobT += dt * moving * 2.6;
+    if (this.grounded) {
+      const before = Math.floor(this.bobT / Math.PI);
+      this.bobT += dt * moving * 2.6;
+      if (Math.floor(this.bobT / Math.PI) !== before && moving > 0.5) this.onStep?.(moving > WALK * 1.2);
+    }
     const bob = SETTINGS.headBob ? Math.sin(this.bobT) * 0.035 * Math.min(1, moving / WALK) : 0;
     const feetY = t.y + mv.y - HALF - RADIUS;
     this.camera.position.set(t.x + mv.x, feetY + EYE + bob, t.z + mv.z);
