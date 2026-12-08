@@ -145,3 +145,14 @@ Bone name differences:
 - Extensions: none
 - Clips (43): A_TPose (2.50s), Crouch_Fwd_Loop (2.00s), Crouch_Idle_Loop (2.93s), Dance_Loop (1.00s), Death01 (2.40s), Driving_Loop (1.67s), Fixing_Kneeling (5.20s), Hit_Chest (0.33s), Hit_Head (0.43s), Idle_Loop (2.50s), Idle_Talking_Loop (2.93s), Idle_Torch_Loop (1.27s), Interact (2.00s), Jog_Fwd_Loop (0.93s), Jump_Land (1.27s), Jump_Loop (2.50s), Jump_Start (1.33s), PickUp_Table (0.83s), Pistol_Aim_Down (0.17s), Pistol_Aim_Neutral (0.17s), Pistol_Aim_Up (0.17s), Pistol_Idle_Loop (1.67s), Pistol_Reload (1.67s), Pistol_Shoot (0.63s), Punch_Cross (1.00s), Punch_Jab (0.87s), Push_Loop (2.67s), Roll (1.47s), Sitting_Enter (1.30s), Sitting_Exit (1.03s), Sitting_Idle_Loop (1.67s), Sitting_Talking_Loop (2.93s), Spell_Simple_Enter (0.53s), Spell_Simple_Exit (0.43s), Spell_Simple_Idle_Loop (2.10s), Spell_Simple_Shoot (0.50s), Sprint_Loop (0.67s), Swim_Fwd_Loop (1.33s), Swim_Idle_Loop (3.33s), Sword_Attack (1.53s), Sword_Idle (1.67s), Walk_Formal_Loop (1.33s), Walk_Loop (1.33s)
 
+
+## Dressed NPCs (made in Blender)
+
+Built by `tools/blender/build_people.py` from the base bodies; rebuild with Blender 5.2. One skinned mesh each, hair included, textures max 1024 px. Same bone names as skeleton A. Colours are per-material. No morph targets (mouth/blink) yet. Hunch is not baked in: rotate the spine bones at runtime. Base height 1.77 m (female) / 1.81 m (male, without hat): scale to the card height.
+
+| File | NPC | Size | Triangles | Draw calls |
+|---|---|---|---|---|
+| `people/npc_bozsi.glb` | Bözsi néni | 1.75 MB | 23031 | 9 |
+| `people/npc_marika.glb` | Marika | 2.01 MB | 24638 | 9 |
+| `people/npc_zoli.glb` | Wizard Zoli | 1.61 MB | 23699 | 12 |
+| `people/npc_tracksuit.glb` | generic man | 1.53 MB | 22215 | 7 |
