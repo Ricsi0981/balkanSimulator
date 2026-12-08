@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { bakeStatic } from '../art/bake';
-import { dressWorld, stockShop, carModel, balconyLife, type Dressing } from './Dressing';
+import { dressWorld, carModel, balconyLife, type Dressing } from './Dressing';
+import { buildAbc } from './AbcShop';
 import { Physics } from './Physics';
-import { noiseTexture, signTexture } from './textures';
+import { noiseTexture } from './textures';
 import { buildPanelBlock, FLOOR_H, type BlockDef } from './PanelBlock';
 
 /**
@@ -109,7 +110,6 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
     box(s, s * 0.6, s, rubbleMat, -10 + Math.random() * 14, s * 0.3, 17 + Math.random() * 9, false, Math.random() * 3);
   }
 
-  const roofMat = mat('#5d5d5a');
   // ---------- Panel blocks (real geometry, see PanelBlock.ts) ----------
   BLOCKS.forEach((b, i) => {
     const built = buildPanelBlock(b, i);
@@ -131,50 +131,12 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   spots.home_zoli = spots.door_C0;
   // Marika lives somewhere. Nobody has seen where. She arrives through the shop door.
 
-  // ---------- The ABC ----------
-  const abcWall = mat('#e3ddcc');
-  const abcX: [number, number] = [8, 20];
-  const abcZ: [number, number] = [18, 28];
-  const abcH = 3.6;
-  const t = 0.25;
-  const doorL = 12.6, doorR = 14.6;
-  // North wall with door gap (faces the courtyard)
-  box(doorL - abcX[0], abcH, t, abcWall, (abcX[0] + doorL) / 2, abcH / 2, abcZ[0]);
-  box(abcX[1] - doorR, abcH, t, abcWall, (doorR + abcX[1]) / 2, abcH / 2, abcZ[0]);
-  box(doorR - doorL, abcH - 2.5, t, abcWall, (doorL + doorR) / 2, 2.5 + (abcH - 2.5) / 2, abcZ[0]);
-  box(abcX[1] - abcX[0], abcH, t, abcWall, (abcX[0] + abcX[1]) / 2, abcH / 2, abcZ[1]);
-  box(t, abcH, abcZ[1] - abcZ[0], abcWall, abcX[0], abcH / 2, (abcZ[0] + abcZ[1]) / 2);
-  box(t, abcH, abcZ[1] - abcZ[0], abcWall, abcX[1], abcH / 2, (abcZ[0] + abcZ[1]) / 2);
-  box(abcX[1] - abcX[0] + 0.6, 0.3, abcZ[1] - abcZ[0] + 0.6, roofMat, (abcX[0] + abcX[1]) / 2, abcH + 0.15, (abcZ[0] + abcZ[1]) / 2);
-  // Shop windows (dark glass strips on the north wall)
-  const glass = mat('#20303a', { roughness: 0.2, metalness: 0.3 });
-  box(3.4, 1.4, 0.05, glass, 10.3, 1.7, abcZ[0] - 0.14, false);
-  box(4.2, 1.4, 0.05, glass, 17.2, 1.7, abcZ[0] - 0.14, false);
-  // Awning (people shelter here when it rains, later)
-  box(12.6, 0.12, 2.4, mat('#b83a30'), 14, 3.0, abcZ[0] - 1.2, false);
-  // Neon sign
-  const neon = new THREE.MeshStandardMaterial({ map: signTexture('ABC'), emissive: new THREE.Color('#ffffff'), emissiveMap: signTexture('ABC'), emissiveIntensity: 1 });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), neon);
-  sign.position.set(13.6, 3.5, abcZ[0] - 0.2);
-  sign.rotation.y = Math.PI;
-  scene.add(sign);
-  // Interior: counter, shelves, fridge
-  const counterMat = mat('#6b5a48');
-  box(5, 1.05, 0.8, counterMat, 12.5, 0.525, 24.6);
-  box(0.8, 1.05, 2, counterMat, 15.4, 0.525, 25.2);
-  const shelfMat = mat('#a8a49a');
-  for (let i = 0; i < 3; i++) box(0.6, 2.2, 3, shelfMat, 19.45, 1.1, 20 + i * 2.6 - 0.4);
-  box(1.4, 2.1, 0.8, mat('#d8dcdf', { emissive: new THREE.Color('#9ad0ff'), emissiveIntensity: 0.25 }), 9.2, 1.05, 27.2);
-  // Cigarette wall behind the counter
-  box(3.4, 1.2, 0.3, mat('#2d2a27'), 12.5, 1.6, 27.75, false);
-  stockShop(scene);
-  const abcLight = new THREE.PointLight('#fff2d6', 8, 14, 1.6);
-  abcLight.position.set(14, 3.2, 23);
-  scene.add(abcLight);
-  spots.abc_counter = { pos: new THREE.Vector3(12.5, 0, 26.0), face: Math.PI };
-  spots.abc_door = { pos: new THREE.Vector3(13.6, 0, 16.6), face: 0 };
-  spots.home_marika = { pos: new THREE.Vector3(13.6, 0, 19.5), face: Math.PI };
-  const abcBounds = new THREE.Box3(new THREE.Vector3(abcX[0], -1, abcZ[0]), new THREE.Vector3(abcX[1], 5, abcZ[1]));
+  // ---------- The ABC (real building, see AbcShop.ts) ----------
+  const abc = buildAbc(scene, physics);
+  const neon = abc.neon;
+  const abcLight = abc.light;
+  const abcBounds = abc.bounds;
+  Object.assign(spots, abc.spots);
 
   // ---------- Bench row (Bözsi néni's throne) ----------
   const woodMat = mat('#7a5232');
@@ -197,7 +159,8 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   spots.bench2 = { pos: new THREE.Vector3(1.6, 0, -9.05), face: 0, sit: true };
   // A trash bin
   box(0.5, 0.8, 0.5, mat('#3a4a3a'), 3.2, 0.4, -9);
-  const dressing = dressWorld(scene, physics);
+  const dressingBase = dressWorld(scene, physics);
+  const dressing: Dressing = { update: (t, wind) => { dressingBase.update(t, wind); abc.update(t); } };
 
   // ---------- UFO lamps ----------
   const poleMat = mat('#4a4d4f', { metalness: 0.5, roughness: 0.6 });

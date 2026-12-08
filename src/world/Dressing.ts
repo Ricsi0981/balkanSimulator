@@ -512,15 +512,11 @@ export function stockShop(scene: THREE.Scene) {
     o.traverse((c) => { c.castShadow = false; });
     scene.add(o);
   };
-  // Shelf boards on the three shelving units (x = 19.3, facing -x)
-  const board = mat('#cfcac0');
+  // Stock on the three shelving units (x = 19.0, facing -x; units are built in AbcShop.ts)
   for (let i = 0; i < 3; i++) {
     const cz = 20 + i * 2.6 - 0.4;
     for (let r = 0; r < 4; r++) {
       const y = 0.32 + r * 0.5;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 2.9), board);
-      b.position.set(19.0, y, cz);
-      scene.add(b);
       const id = (['beer', 'energy', 'soup', 'beer'] as const)[(r + i) % 4];
       const step = id === 'soup' ? 0.16 : 0.1;
       for (let z = cz - 1.35; z < cz + 1.35; z += step) {
@@ -552,15 +548,10 @@ export function stockShop(scene: THREE.Scene) {
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(11.7, 9.7), mat('#d8d4c8', { emissive: new THREE.Color('#3a3a36'), emissiveIntensity: 1 }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(14, 3.55, 23);
+  ceil.castShadow = true;
   scene.add(ceil);
-  const tube = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: new THREE.Color('#e8f4ff'), emissiveIntensity: 1.4 });
-  for (const [x, z] of [[11, 21], [17, 21], [11, 25], [17, 25]]) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.12), tube);
-    t.position.set(x, 3.5, z);
-    scene.add(t);
-  }
   const tile = mat('#8fb39a', { roughness: 0.35 });
-  for (const [x, z, w, d] of [[14, 27.84, 11.6, 0.04], [8.16, 23, 0.04, 9.6], [19.84, 23, 0.04, 9.6]] as const) {
+  for (const [x, z, w, d] of [[14, 27.73, 11.4, 0.04], [8.27, 23, 0.04, 9.4], [19.73, 23, 0.04, 9.4]] as const) {
     const band = new THREE.Mesh(new THREE.BoxGeometry(w, 1.3, d), tile);
     band.position.set(x, 0.65, z);
     scene.add(band);
@@ -569,7 +560,7 @@ export function stockShop(scene: THREE.Scene) {
   const card = mat('#f4f0dc');
   for (let i = 0; i < 3; i++) for (let r = 0; r < 4; r++) {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.06), card);
-    c.position.set(18.74, 0.3 + r * 0.5, 20 + i * 2.6 - 0.9 + r * 0.3);
+    c.position.set(18.84, 0.27 + r * 0.5, 20 + i * 2.6 - 0.9 + r * 0.3);
     c.rotation.y = -Math.PI / 2;
     scene.add(c);
   }
