@@ -1,3 +1,4 @@
+import { loadQuality, type QualityLevel } from './core/Quality';
 import { Game } from './core/Game';
 import { Save } from './core/Save';
 
@@ -13,6 +14,7 @@ playBtn.disabled = true;
 game.init().then(() => {
   playBtn.textContent = Save.load() ? 'Continue' : 'Click to play';
   playBtn.disabled = false;
+  game.applyQuality(loadQuality());
   game.run();
 });
 
@@ -36,6 +38,9 @@ try {
   if (s) { fov.value = String(s.fov); bob.checked = s.bob; }
 } catch { /* ignore */ }
 fov.oninput = apply;
+const quality = document.getElementById('quality') as HTMLSelectElement;
+quality.value = loadQuality();
+quality.onchange = () => game.applyQuality(quality.value as QualityLevel);
 bob.onchange = apply;
 apply();
 

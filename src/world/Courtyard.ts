@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { bakeStatic } from '../art/bake';
-import { dressWorld, stockShop, carModel, balconyLife, type Dressing } from './Dressing';
+import { dressWorld, carModel, balconyLife, type Dressing } from './Dressing';
+import { buildAbc } from './AbcShop';
 import { Physics } from './Physics';
-import { facadeTextures, noiseTexture, signTexture, type FacadeStyle } from './textures';
+import { noiseTexture } from './textures';
+import { buildPanelBlock, FLOOR_H, type BlockDef } from './PanelBlock';
 
 /**
  * Gray-box courtyard slice (design §13, photos C1).
@@ -32,27 +34,16 @@ export interface CourtyardBuild {
   abcBounds: THREE.Box3;
 }
 
-interface BlockDef {
-  name: string;
-  x: [number, number];
-  z: [number, number];
-  floors: number;
-  style: Omit<FacadeStyle, 'floors' | 'cols'>;
-  /** Which face gets balconies + watchers: 'n' | 's' | 'e' | 'w' */
-  front: 'n' | 's' | 'e' | 'w';
-}
-
-const FLOOR_H = 2.9;
 
 const BLOCKS: BlockDef[] = [
   // Your block. Cream with oxblood stripes, long frosted balconies (photo 3).
-  { name: 'A', x: [-30, 22], z: [-34, -23], floors: 5, front: 's', style: { wall: '#d8cfb4', stripe: '#7a2a22', stripeEvery: 4, balcony: '#c9d4cf' } },
+  { name: 'A', x: [-30, 22], z: [-34, -23], floors: 5, front: 's', style: { wall: '#d8cfb4', stripe: '#7a2a22', stripeEvery: 4, balcony: '#c9d4cf', frosted: true } },
   // Corner tower: gray plaster, green balconies (photo 1).
-  { name: 'B', x: [-46, -33], z: [-24, 4], floors: 9, front: 'e', style: { wall: '#9a9b97', balcony: '#4f7a4a' } },
+  { name: 'B', x: [-46, -33], z: [-24, 4], floors: 9, front: 'e', style: { wall: '#9a9b97', balcony: '#4f7a4a', frame: '#e6e2d8' } },
   // Dusty pink with yellow curtains (photo 3, behind).
   { name: 'C', x: [30, 42], z: [-22, 14], floors: 5, front: 'w', style: { wall: '#c99a92', balcony: '#b8b0a0' } },
   // Deep red with white balconies (photo 4).
-  { name: 'D', x: [-38, -12], z: [30, 41], floors: 7, front: 'n', style: { wall: '#7d3328', stripe: '#9a948a', stripeEvery: 5, balcony: '#e8e4da' } },
+  { name: 'D', x: [-38, -12], z: [30, 41], floors: 7, front: 'n', style: { wall: '#7d3328', stripe: '#9a948a', stripeEvery: 5, balcony: '#e8e4da', frame: '#efece4' } },
   // Gray-green far tower.
   { name: 'E', x: [24, 46], z: [32, 42], floors: 10, front: 'n', style: { wall: '#8b9a88', balcony: '#d8d4c8' } },
 ];
@@ -89,7 +80,9 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
 
   const pathTex = noiseTexture('#b9b3a3', '#6d675c', 5000);
   pathTex.repeat.set(2, 20);
-  const pathMat = mat('#ffffff', { map: pathTex });
+  // Flat ground layers get a polygon offset so they never flicker against the ground.
+  const decal = (n: number) => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n * 2 });
+  const pathMat = mat('#ffffff', { map: pathTex, ...decal(1) });
   const path = (x: number, z: number, w: number, d: number) => {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
     p.rotation.x = -Math.PI / 2;
@@ -105,7 +98,7 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
 
   const dirtTex = noiseTexture('#8a7458', '#4a3a28', 7000);
   dirtTex.repeat.set(4, 4);
-  const dirt = new THREE.Mesh(new THREE.PlaneGeometry(18, 13), mat('#ffffff', { map: dirtTex }));
+  const dirt = new THREE.Mesh(new THREE.PlaneGeometry(18, 13), mat('#ffffff', { map: dirtTex, ...decal(2) }));
   dirt.rotation.x = -Math.PI / 2;
   dirt.position.set(-4, 0.03, 22);
   dirt.receiveShadow = true;
@@ -117,72 +110,19 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
     box(s, s * 0.6, s, rubbleMat, -10 + Math.random() * 14, s * 0.3, 17 + Math.random() * 9, false, Math.random() * 3);
   }
 
-  // ---------- Panel blocks ----------
-  const roofMat = mat('#5d5d5a');
+  // ---------- Panel blocks (real geometry, see PanelBlock.ts) ----------
   BLOCKS.forEach((b, i) => {
-    const w = b.x[1] - b.x[0];
-    const d = b.z[1] - b.z[0];
-    const h = b.floors * FLOOR_H;
-    const cx = (b.x[0] + b.x[1]) / 2;
-    const cz = (b.z[0] + b.z[1]) / 2;
-    const longCols = Math.max(3, Math.round(w / 3.2));
-    const shortCols = Math.max(3, Math.round(d / 3.2));
-    const longF = facadeTextures({ ...b.style, floors: b.floors, cols: longCols }, i * 2 + 1);
-    const shortF = facadeTextures({ ...b.style, floors: b.floors, cols: shortCols }, i * 2 + 2);
-    const longMat = mat('#ffffff', { map: longF.map, emissiveMap: longF.emissive, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0 });
-    const shortMat = mat('#ffffff', { map: shortF.map, emissiveMap: shortF.emissive, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0 });
-    windowMats.push(longMat, shortMat);
-    // BoxGeometry face order: +x, -x, +y, -y, +z, -z
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [shortMat, shortMat, roofMat, roofMat, longMat, longMat]);
-    m.position.set(cx, h / 2, cz);
-    m.castShadow = m.receiveShadow = true;
-    scene.add(m);
-    physics.addStaticBox({ x: cx, y: h / 2, z: cz }, { x: w / 2, y: h / 2, z: d / 2 });
-
-    // Real balconies on the courtyard-facing side, plus the people who watch from them.
-    const balMat = mat(b.style.balcony ?? '#999');
-    const alongX = b.front === 'n' || b.front === 's';
-    const len = alongX ? w : d;
-    const cols = alongX ? longCols : shortCols;
-    const sign = b.front === 's' || b.front === 'e' ? 1 : -1;
-    for (let f = 1; f < b.floors; f++) {
-      for (let c = 0; c < cols; c++) {
-        if ((c + f) % 2 !== 0) continue;
-        const t = (c + 0.5) / cols;
-        const along = (alongX ? b.x[0] : b.z[0]) + t * len;
-        const y = f * FLOOR_H + 0.5;
-        const out = alongX ? (sign > 0 ? b.z[1] : b.z[0]) + sign * 0.6 : (sign > 0 ? b.x[1] : b.x[0]) + sign * 0.6;
-        const bw = (len / cols) * 0.84;
-        if (alongX) box(bw, 1.0, 1.2, balMat, along, y, out, false);
-        else box(1.2, 1.0, bw, balMat, out, y, along, false);
-        const life = Math.random();
-        if (life < 0.45) {
-          const outV = alongX ? new THREE.Vector3(0, 0, sign) : new THREE.Vector3(sign, 0, 0);
-          const alongV = new THREE.Vector3(0, 1, 0).cross(outV).normalize();
-          const p = alongX ? new THREE.Vector3(along, y - 0.5, out) : new THREE.Vector3(out, y - 0.5, along);
-          balconyLife(scene, p.x, p.y, p.z, outV, alongV, life / 0.45);
-        }
-        if (Math.random() < 0.06 && watcherSpots.length < 8) {
-          watcherSpots.push(alongX ? new THREE.Vector3(along, y + 0.9, out) : new THREE.Vector3(out, y + 0.9, along));
-        }
-      }
+    const built = buildPanelBlock(b, i);
+    scene.add(built.group);
+    windowMats.push(...built.paneMats);
+    const w = b.x[1] - b.x[0], d = b.z[1] - b.z[0], h = b.floors * FLOOR_H;
+    physics.addStaticBox({ x: (b.x[0] + b.x[1]) / 2, y: h / 2, z: (b.z[0] + b.z[1]) / 2 }, { x: w / 2, y: h / 2, z: d / 2 });
+    for (const bal of built.balconies) {
+      const life = Math.random();
+      if (life < 0.45) balconyLife(scene, bal.pos.x, bal.pos.y, bal.pos.z, bal.out, bal.along, life / 0.45);
+      if (Math.random() < 0.06 && watcherSpots.length < 8) watcherSpots.push(bal.pos.clone().add(new THREE.Vector3(0, 1.4, 0)));
     }
-    // Stairwell doors on the front face
-    const doorMat = mat('#3b2f25');
-    const doors = Math.max(1, Math.round(len / 18));
-    for (let k = 0; k < doors; k++) {
-      const t = (k + 0.5) / doors;
-      const along = (alongX ? b.x[0] : b.z[0]) + t * len;
-      const face = alongX ? (sign > 0 ? b.z[1] : b.z[0]) : sign > 0 ? b.x[1] : b.x[0];
-      if (alongX) box(1.6, 2.4, 0.2, doorMat, along, 1.2, face + sign * 0.05, false);
-      else box(0.2, 2.4, 1.6, doorMat, face + sign * 0.05, 1.2, along, false);
-      // Concrete canopy
-      if (alongX) box(2.6, 0.15, 1.4, roofMat, along, 2.7, face + sign * 0.7, false);
-      else box(1.4, 0.15, 2.6, roofMat, face + sign * 0.7, 2.7, along, false);
-      const spotPos = alongX ? new THREE.Vector3(along, 0, face + sign * 1.6) : new THREE.Vector3(face + sign * 1.6, 0, along);
-      const faceAngle = Math.atan2(alongX ? 0 : sign, alongX ? sign : 0);
-      spots[`door_${b.name}${k}`] = { pos: spotPos, face: faceAngle };
-    }
+    built.doors.forEach((dr, k) => { spots[`door_${b.name}${k}`] = { pos: dr.pos, face: dr.face }; });
   });
 
   // Your stairwell door: block A's door nearest the bench.
@@ -191,50 +131,12 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   spots.home_zoli = spots.door_C0;
   // Marika lives somewhere. Nobody has seen where. She arrives through the shop door.
 
-  // ---------- The ABC ----------
-  const abcWall = mat('#e3ddcc');
-  const abcX: [number, number] = [8, 20];
-  const abcZ: [number, number] = [18, 28];
-  const abcH = 3.6;
-  const t = 0.25;
-  const doorL = 12.6, doorR = 14.6;
-  // North wall with door gap (faces the courtyard)
-  box(doorL - abcX[0], abcH, t, abcWall, (abcX[0] + doorL) / 2, abcH / 2, abcZ[0]);
-  box(abcX[1] - doorR, abcH, t, abcWall, (doorR + abcX[1]) / 2, abcH / 2, abcZ[0]);
-  box(doorR - doorL, abcH - 2.5, t, abcWall, (doorL + doorR) / 2, 2.5 + (abcH - 2.5) / 2, abcZ[0]);
-  box(abcX[1] - abcX[0], abcH, t, abcWall, (abcX[0] + abcX[1]) / 2, abcH / 2, abcZ[1]);
-  box(t, abcH, abcZ[1] - abcZ[0], abcWall, abcX[0], abcH / 2, (abcZ[0] + abcZ[1]) / 2);
-  box(t, abcH, abcZ[1] - abcZ[0], abcWall, abcX[1], abcH / 2, (abcZ[0] + abcZ[1]) / 2);
-  box(abcX[1] - abcX[0] + 0.6, 0.3, abcZ[1] - abcZ[0] + 0.6, roofMat, (abcX[0] + abcX[1]) / 2, abcH + 0.15, (abcZ[0] + abcZ[1]) / 2);
-  // Shop windows (dark glass strips on the north wall)
-  const glass = mat('#20303a', { roughness: 0.2, metalness: 0.3 });
-  box(3.4, 1.4, 0.05, glass, 10.3, 1.7, abcZ[0] - 0.14, false);
-  box(4.2, 1.4, 0.05, glass, 17.2, 1.7, abcZ[0] - 0.14, false);
-  // Awning (people shelter here when it rains, later)
-  box(12.6, 0.12, 2.4, mat('#b83a30'), 14, 3.0, abcZ[0] - 1.2, false);
-  // Neon sign
-  const neon = new THREE.MeshStandardMaterial({ map: signTexture('ABC'), emissive: new THREE.Color('#ffffff'), emissiveMap: signTexture('ABC'), emissiveIntensity: 1 });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), neon);
-  sign.position.set(13.6, 3.5, abcZ[0] - 0.2);
-  sign.rotation.y = Math.PI;
-  scene.add(sign);
-  // Interior: counter, shelves, fridge
-  const counterMat = mat('#6b5a48');
-  box(5, 1.05, 0.8, counterMat, 12.5, 0.525, 24.6);
-  box(0.8, 1.05, 2, counterMat, 15.4, 0.525, 25.2);
-  const shelfMat = mat('#a8a49a');
-  for (let i = 0; i < 3; i++) box(0.6, 2.2, 3, shelfMat, 19.45, 1.1, 20 + i * 2.6 - 0.4);
-  box(1.4, 2.1, 0.8, mat('#d8dcdf', { emissive: new THREE.Color('#9ad0ff'), emissiveIntensity: 0.25 }), 9.2, 1.05, 27.2);
-  // Cigarette wall behind the counter
-  box(3.4, 1.2, 0.3, mat('#2d2a27'), 12.5, 1.6, 27.75, false);
-  stockShop(scene);
-  const abcLight = new THREE.PointLight('#fff2d6', 8, 14, 1.6);
-  abcLight.position.set(14, 3.2, 23);
-  scene.add(abcLight);
-  spots.abc_counter = { pos: new THREE.Vector3(12.5, 0, 26.0), face: Math.PI };
-  spots.abc_door = { pos: new THREE.Vector3(13.6, 0, 16.6), face: 0 };
-  spots.home_marika = { pos: new THREE.Vector3(13.6, 0, 19.5), face: Math.PI };
-  const abcBounds = new THREE.Box3(new THREE.Vector3(abcX[0], -1, abcZ[0]), new THREE.Vector3(abcX[1], 5, abcZ[1]));
+  // ---------- The ABC (real building, see AbcShop.ts) ----------
+  const abc = buildAbc(scene, physics);
+  const neon = abc.neon;
+  const abcLight = abc.light;
+  const abcBounds = abc.bounds;
+  Object.assign(spots, abc.spots);
 
   // ---------- Bench row (Bözsi néni's throne) ----------
   const woodMat = mat('#7a5232');
@@ -257,7 +159,8 @@ export function buildCourtyard(scene: THREE.Scene, physics: Physics): CourtyardB
   spots.bench2 = { pos: new THREE.Vector3(1.6, 0, -9.05), face: 0, sit: true };
   // A trash bin
   box(0.5, 0.8, 0.5, mat('#3a4a3a'), 3.2, 0.4, -9);
-  const dressing = dressWorld(scene, physics);
+  const dressingBase = dressWorld(scene, physics);
+  const dressing: Dressing = { update: (t, wind) => { dressingBase.update(t, wind); abc.update(t); } };
 
   // ---------- UFO lamps ----------
   const poleMat = mat('#4a4d4f', { metalness: 0.5, roughness: 0.6 });

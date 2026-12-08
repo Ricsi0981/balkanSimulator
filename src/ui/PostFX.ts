@@ -49,9 +49,10 @@ const FilmShader = {
       c = mix(c, vec3(l) * vec3(1.0, 0.8, 0.8), pain * 0.6);
       c = mix(c * vec3(1.0, 0.35, 0.3), c, mix(1.0, vig, pain));
       // Vignette + grain
-      c *= mix(0.72, 1.0, vig);
-      float g = hash(vUv * vec2(1920.0, 1080.0) + fract(time) * 100.0) - 0.5;
-      c += g * 0.06;
+      c *= mix(0.8, 1.0, vig);
+      // Film grain: fine, mostly in the mids, so flat walls don't crawl.
+      float g = hash(floor(gl_FragCoord.xy) + fract(time * 7.0) * 113.0) - 0.5;
+      c += g * 0.028 * (1.0 - abs(l - 0.5));
       c += flash;
       gl_FragColor = vec4(c, 1.0);
     }
@@ -63,10 +64,15 @@ export class PostFX {
   private film: ShaderPass;
   bloom: UnrealBloomPass;
 
-  constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
-    this.composer = new EffectComposer(renderer);
+  constructor(private renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+    // Multisampled HDR target: without it the whole chain renders with zero antialiasing
+    // (jagged, shimmering edges on every balcony and railing).
+    const pr = renderer.getPixelRatio();
+    const rt = new THREE.WebGLRenderTarget(innerWidth * pr, innerHeight * pr, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(renderer, rt);
     this.composer.addPass(new RenderPass(scene, camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.5, 0.6, 0.82);
+    // Only genuinely bright things (lamps, neon, embers) bloom, not sunlit walls.
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.4, 0.45, 0.92);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.film = new ShaderPass(FilmShader);
@@ -74,7 +80,16 @@ export class PostFX {
   }
 
   setSize(w: number, h: number) {
+    this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.composer.setSize(w, h);
+  }
+
+  /** Change MSAA samples (0 = off) and bloom at runtime. */
+  setQuality(samples: number, bloom: boolean) {
+    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      if (rt.samples !== samples) { rt.samples = samples; rt.dispose(); }
+    }
+    this.bloom.enabled = bloom;
   }
 
   render(t: number, pain: number, drunk: number, flash: number) {

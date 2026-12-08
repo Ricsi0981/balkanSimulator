@@ -12,6 +12,7 @@ import { GameClock, DAY_SECONDS } from './GameClock';
 import { Save, type SaveData } from './Save';
 import { PlayerState, POCKET_SLOTS } from '../player/PlayerState';
 import { PlayerController, SETTINGS } from '../player/PlayerController';
+import { QUALITY, loadQuality, saveQuality, type QualityLevel } from './Quality';
 import { Hands } from '../player/Hands';
 import { Smoke } from '../art/Smoke';
 import { Npc } from '../npc/Npc';
@@ -84,12 +85,13 @@ export class Game {
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY[loadQuality()].pixelRatio));
     this.renderer.setSize(innerWidth, innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
+    this.renderer.info.autoReset = false;
     this.input = new Input(canvas);
   }
 
@@ -197,13 +199,18 @@ export class Game {
   run() {
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const raw = (now - last) / 1000;
+      const dt = Math.min(0.05, raw);
       last = now;
+      this.fps += (1 / Math.max(raw, 1e-3) - this.fps) * 0.05;
+      this.renderer.info.reset();
       this.frame(dt);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   }
+
+  private fps = 60;
 
   private frame(dt: number) {
     this.elapsed += dt;
@@ -768,7 +775,7 @@ export class Game {
 
   private debugText() {
     const lines = [
-      `${this.clock.label()} (${this.clock.timeOfDay})  fps-ish dt`,
+      `${this.clock.label()} (${this.clock.timeOfDay})  ${this.fps.toFixed(0)} fps  ${this.renderer.info.render.calls} draws  ${(this.renderer.info.render.triangles / 1000).toFixed(0)}k tris  [${loadQuality()}]`,
       `money ${this.player.money}  debt ${this.player.debt}  hp ${this.player.health.toFixed(0)}  sta ${this.player.stamina.toFixed(0)}  drunk ${this.player.drunk.toFixed(2)}  wired ${this.player.wired.toFixed(2)}`,
       `flags: ${[...this.player.flags].join(', ') || '-'}`,
       `director: next in ${this.director.timer.toFixed(0)}s, last: ${this.director.note || '-'}`,
@@ -813,6 +820,16 @@ export class Game {
     Object.assign(this.usage, d.usage);
     for (const n of this.npcs) if (d.npcs[n.id]) n.load(d.npcs[n.id]);
     this.controller.spawn(new THREE.Vector3(...d.pos), d.yaw);
+  }
+
+  /** Switch graphics preset live (pixel ratio, MSAA, shadows, bloom). */
+  applyQuality(q: QualityLevel) {
+    const p = QUALITY[q];
+    saveQuality(q);
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
+    this.atmosphere.setShadowQuality(p.shadowMap, p.shadowRange);
+    this.fx.setQuality(p.msaa, p.bloom);
+    this.resize();
   }
 
   applySettings(fov: number, bob: boolean) {
